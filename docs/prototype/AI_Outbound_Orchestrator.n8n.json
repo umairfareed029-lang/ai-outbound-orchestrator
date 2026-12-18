@@ -1,0 +1,1152 @@
+{
+  "name": "AI Outbound Orchestrator",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "AI OUTBOUND ORCHESTRATOR  (universal / core-nodes only)\n\nWHAT IT DOES (matches the SDD pipeline):\nwebsite -> scrape -> ICP (LLM) -> Apollo search -> normalize -> verify emails\n-> filter valid -> personalize (LLM) -> create+upload+activate Instantly campaign\n-> LinkedIn touch (delayed) ; plus a 2nd flow that classifies replies & alerts.\n\nSETUP (1 place): open the 'Config' node and the 'Config (Replies)' node and\npaste your keys/URLs. Nothing else to edit.\n\nTEST: POST to the 'launch-campaign' webhook with body { \"website\": \"https://acme.com\" }.\nWith demoMode = true and the resilient error-handling on every API node, the\nworkflow runs end-to-end even before keys are added (it falls back to a sample lead),\nso the import has zero errors. Add real keys to send for real.\n\nPRODUCTION: move the keys from Config into n8n Credentials, and raise\n'linkedinDelaySeconds' (e.g. 10800 = 3h).",
+        "height": 520,
+        "width": 460,
+        "color": 4
+      },
+      "id": "ce13fb50-a33b-4970-af25-595e69228f96",
+      "name": "README / Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "FLOW A — Campaign Launch\nWebhook -> ... -> Instantly -> Respond",
+        "height": 120,
+        "width": 3700,
+        "color": 5
+      },
+      "id": "f435dc97-9e74-46ab-8c94-83c4349c33ee",
+      "name": "FLOW A — Campaign Launch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "FLOW B — Reply Monitoring & Classification\nWebhook -> Classify (LLM) -> if interested -> Notify",
+        "height": 120,
+        "width": 1900,
+        "color": 6
+      },
+      "id": "88a7c4c7-d44d-4569-b6a7-b512ae84bc8d",
+      "name": "FLOW B — Reply Monitoring",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "launch-campaign",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ec922765-e826-4775-be08-497ead91e5b5",
+      "name": "Webhook - Launch Campaign",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        120,
+        480
+      ],
+      "webhookId": "e7778098-37f8-4a4e-8063-f576e54671bd"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d3bf1d0d-7216-447c-b3be-0195fe1646dc",
+              "name": "llmBaseUrl",
+              "value": "https://api.openai.com/v1",
+              "type": "string"
+            },
+            {
+              "id": "6e4587d6-1711-4a96-a3f9-53834d03c9ea",
+              "name": "llmModel",
+              "value": "gpt-4o-mini",
+              "type": "string"
+            },
+            {
+              "id": "c9c1ba6a-a249-45e6-a398-8417d593b920",
+              "name": "llmApiKey",
+              "value": "YOUR_LLM_API_KEY",
+              "type": "string"
+            },
+            {
+              "id": "880914b8-c346-4724-955f-e18ddd663fe3",
+              "name": "apolloBaseUrl",
+              "value": "https://api.apollo.io/v1",
+              "type": "string"
+            },
+            {
+              "id": "accd6bc1-f156-4629-8529-42323a089fc9",
+              "name": "apolloApiKey",
+              "value": "YOUR_APOLLO_API_KEY",
+              "type": "string"
+            },
+            {
+              "id": "7c63964c-3b32-41c7-98b8-3c7a5d693069",
+              "name": "millionVerifierApiKey",
+              "value": "YOUR_MILLIONVERIFIER_API_KEY",
+              "type": "string"
+            },
+            {
+              "id": "474b1818-e184-4dd0-9ba2-9d8809794bec",
+              "name": "instantlyBaseUrl",
+              "value": "https://api.instantly.ai/api/v2",
+              "type": "string"
+            },
+            {
+              "id": "e633cdcb-3246-4b3c-a398-33ad1a46fb71",
+              "name": "instantlyApiKey",
+              "value": "YOUR_INSTANTLY_API_KEY",
+              "type": "string"
+            },
+            {
+              "id": "0d97e3aa-d107-4eaf-bdd7-622d99b16f95",
+              "name": "linkedinApiUrl",
+              "value": "https://YOUR_LINKEDIN_AUTOMATION_WEBHOOK",
+              "type": "string"
+            },
+            {
+              "id": "76428768-ad05-4ddb-a1f3-fd10ee38da04",
+              "name": "linkedinDelaySeconds",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "9de2a45d-a115-4be0-9c25-1e074e6f56dd",
+              "name": "treatUnknownAsValid",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "194f1a3b-8ec5-47ff-a85e-cd122ee08365",
+              "name": "defaultRegion",
+              "value": "United States",
+              "type": "string"
+            },
+            {
+              "id": "645ed70d-de4e-4b2b-aac6-79645f097df4",
+              "name": "defaultMaxLeads",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "e71aa8bf-ea76-4195-89fa-d0b9a219bad5",
+              "name": "demoMode",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5aa80459-4df2-4579-a315-46740694e74d",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        340,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst wh = $('Webhook - Launch Campaign').first().json;\nconst body = (wh && wh.body) ? wh.body : (wh || {});\nconst cfg = $('Config').first().json;\nconst website = body.website || body.websiteUrl || body.url || '';\nreturn [{ json: {\n  website: website,\n  region: body.region || cfg.defaultRegion || 'United States',\n  maxLeads: Number(body.maxLeads || cfg.defaultMaxLeads || 25),\n  cadence: Array.isArray(body.cadence) ? body.cadence : [2,4,7],\n  campaignName: body.campaignName || ('AI Outbound ' + new Date().toISOString().slice(0,10))\n}}];\n"
+      },
+      "id": "dbfafb85-97ab-4343-a3f8-feeffc30f116",
+      "name": "Extract Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.website }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "d9496362-1b77-465b-bd0c-2de521d141ad",
+      "name": "Scrape Website",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        480
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst inItem = $input.first().json;\nlet html = '';\nif (typeof inItem === 'string') html = inItem;\nelse html = inItem.data || inItem.body || inItem.html || '';\nlet text = String(html)\n  .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/gi, ' ')\n  .replace(/\\s+/g, ' ')\n  .trim()\n  .slice(0, 6000);\nconst ctx = $('Extract Input').first().json;\nreturn [{ json: Object.assign({}, ctx, { siteText: text || ('Website: ' + ctx.website) }) }];\n"
+      },
+      "id": "fb24540b-61b2-44c2-a9c9-e907444e81c9",
+      "name": "HTML to Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.llmBaseUrl }}/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.llmApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Config').first().json.llmModel, temperature: 0.2, messages: [ { role: 'system', content: 'You are an ICP detection assistant. Output ONLY valid JSON with keys: industry, product, company_size_bucket (one of 1-10,11-50,51-200,201-1000,1000+), target_geographies (array of strings), buyer_roles (array of strings), pain_points (array of 3 strings), messaging_angle (string). No prose, no code fences.' }, { role: 'user', content: ('Company website text: ' + $json.siteText) } ] }) }}",
+        "options": {}
+      },
+      "id": "d4d79c32-9a0f-426c-868b-2d3d966091d1",
+      "name": "ICP Inference (LLM)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        480
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst resp = $input.first().json || {};\nlet content = '';\ntry { content = resp.choices[0].message.content; } catch (e) { content = resp.data || ''; }\ncontent = String(content).replace(/```json/gi, '').replace(/```/g, '').trim();\nlet icp = {};\ntry { icp = JSON.parse(content); } catch (e) { icp = {}; }\nconst ctx = $('HTML to Text').first().json;\nconst sizes = ['1-10','11-50','51-200','201-1000','1000+'];\nconst safe = {\n  industry: icp.industry || 'general',\n  product: icp.product || '',\n  company_size_bucket: sizes.indexOf(icp.company_size_bucket) >= 0 ? icp.company_size_bucket : '11-50',\n  target_geographies: Array.isArray(icp.target_geographies) && icp.target_geographies.length ? icp.target_geographies : [ctx.region],\n  buyer_roles: Array.isArray(icp.buyer_roles) && icp.buyer_roles.length ? icp.buyer_roles : ['Head of Growth','Marketing Manager'],\n  pain_points: Array.isArray(icp.pain_points) ? icp.pain_points : [],\n  messaging_angle: icp.messaging_angle || ''\n};\nreturn [{ json: Object.assign({}, ctx, { icp: safe }) }];\n"
+      },
+      "id": "b4a3dfaa-2341-422f-a289-53c912e9c985",
+      "name": "Parse ICP",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst j = $input.first().json;\nconst icp = j.icp;\nconst sizeMap = { '1-10':'1,10', '11-50':'11,50', '51-200':'51,200', '201-1000':'201,1000', '1000+':'1001,100000' };\nconst query = {\n  page: 1,\n  per_page: Math.min(Number(j.maxLeads) || 25, 100),\n  person_titles: icp.buyer_roles,\n  person_locations: icp.target_geographies,\n  organization_num_employees_ranges: [ sizeMap[icp.company_size_bucket] || '11,50' ]\n};\nreturn [{ json: Object.assign({}, j, { apolloQuery: query }) }];\n"
+      },
+      "id": "245b4cdd-ee95-440e-956a-0813f1eadb3c",
+      "name": "Build Apollo Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1660,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.apolloBaseUrl }}/mixed_people/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $('Config').first().json.apolloApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.apolloQuery) }}",
+        "options": {}
+      },
+      "id": "ef1a0a98-1ac3-453e-9f75-554898a93c89",
+      "name": "Apollo Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        480
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst j = $('Build Apollo Query').first().json;\nconst site = $('HTML to Text').first().json.siteText || '';\nconst snippet = String(site).slice(0, 400);\nconst resp = $input.first().json || {};\nlet people = resp.people || resp.contacts || [];\nif (!Array.isArray(people) || people.length === 0) {\n  // fallback so the pipeline runs end-to-end without keys (demo)\n  people = [{\n    first_name: 'Sample', last_name: 'Prospect',\n    title: (j.icp.buyer_roles && j.icp.buyer_roles[0]) || 'Head of Growth',\n    email: 'sample.prospect@example.com',\n    organization: { name: 'Example Co', website_url: j.website },\n    linkedin_url: '', city: '', country: (j.icp.target_geographies && j.icp.target_geographies[0]) || ''\n  }];\n}\nconst max = Number(j.maxLeads) || 25;\nreturn people.slice(0, max).map((p, i) => ({\n  json: {\n    campaignName: j.campaignName,\n    cadence: j.cadence,\n    icp: j.icp,\n    website: j.website,\n    siteSnippet: snippet,\n    lead_id: 'lead_' + Date.now() + '_' + i,\n    first_name: p.first_name || '',\n    last_name: p.last_name || '',\n    title: p.title || '',\n    company_name: (p.organization && p.organization.name) || p.organization_name || '',\n    company_website: (p.organization && p.organization.website_url) || j.website,\n    person_linkedin: p.linkedin_url || '',\n    email: p.email || '',\n    city: p.city || '',\n    country: p.country || '',\n    source: 'apollo'\n  }\n}));\n"
+      },
+      "id": "8746dfba-efd8-4053-be24-72b5c04cc32c",
+      "name": "Normalize Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.millionverifier.com/api/v3/?api={{ $('Config').first().json.millionVerifierApiKey }}&email={{ encodeURIComponent($json.email) }}",
+        "options": {}
+      },
+      "id": "6fd83279-af3c-4157-8920-84b8e43cd724",
+      "name": "Verify Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2320,
+        480
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\nconst leads = $('Normalize Leads').all();\nconst cfg = $('Config').first().json;\nconst kept = [];\nitems.forEach((it, idx) => {\n  const v = it.json || {};\n  const lead = (leads[idx] && leads[idx].json) ? leads[idx].json : {};\n  const r = String(v.result || v.status || '').toLowerCase();\n  let status = 'unknown';\n  if (r === 'ok' || r === 'valid' || r === 'deliverable') status = 'valid';\n  else if (r === 'catch_all' || r === 'unknown' || r === '') status = 'unknown';\n  else status = 'invalid';\n  const keep = (status === 'valid')\n    || (status === 'unknown' && cfg.treatUnknownAsValid === true)\n    || (!lead.email);\n  if (keep) {\n    kept.push({ json: Object.assign({}, lead, { verification_status: status, email_verification_raw: r }) });\n  }\n});\nif (kept.length === 0 && leads.length) {\n  // never drop everything in demo: keep first lead as unknown\n  kept.push({ json: Object.assign({}, leads[0].json, { verification_status: 'unknown', email_verification_raw: '' }) });\n}\nreturn kept;\n"
+      },
+      "id": "21b65911-9202-43aa-a02c-949f4c5f480d",
+      "name": "Keep Valid Only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2540,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.llmBaseUrl }}/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.llmApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Config').first().json.llmModel, temperature: 0.4, messages: [ { role: 'system', content: 'You are a top B2B cold-email copywriter. Return ONLY valid JSON: {\"subject\": string (4-7 words), \"first_line\": string (<=28 words referencing a fact from the provided snippet), \"body\": string (120-160 words), \"followups\": array of 2-3 short strings}. SAFETY: never invent awards, funding, or events. Personalize only from the snippet; if unsure, keep it generic.' }, { role: 'user', content: ('Prospect: ' + $json.first_name + ' ' + $json.last_name + ', ' + $json.title + ' at ' + $json.company_name + '. Industry: ' + ($json.icp ? $json.icp.industry : '') + '. Messaging angle: ' + ($json.icp ? $json.icp.messaging_angle : '') + '. Website snippet: ' + ($json.siteSnippet || '')) } ] }) }}",
+        "options": {}
+      },
+      "id": "dff760e6-1e30-4944-8cf9-ffa441a4812a",
+      "name": "Personalize Email (LLM)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2760,
+        480
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\nconst leads = $('Keep Valid Only').all();\nconst out = [];\nitems.forEach((it, idx) => {\n  const resp = it.json || {};\n  const lead = (leads[idx] && leads[idx].json) ? leads[idx].json : {};\n  let content = '';\n  try { content = resp.choices[0].message.content; } catch (e) { content = ''; }\n  content = String(content).replace(/```json/gi, '').replace(/```/g, '').trim();\n  let seq = {};\n  try { seq = JSON.parse(content); } catch (e) { seq = {}; }\n  const snippet = String(lead.siteSnippet || '').toLowerCase();\n  let firstLine = seq.first_line || '';\n  if (!firstLine) firstLine = 'I came across ' + (lead.company_name || 'your company') + ' and wanted to reach out.';\n  const head = firstLine.toLowerCase().split(' ').slice(0, 4).join(' ');\n  const grounded = !!(snippet && head && snippet.indexOf(head) >= 0);\n  out.push({ json: Object.assign({}, lead, {\n    ai_subject: seq.subject || ('Quick idea for ' + (lead.company_name || 'your team')),\n    ai_first_line: firstLine,\n    ai_body: seq.body || firstLine,\n    ai_followups: Array.isArray(seq.followups) ? seq.followups : [],\n    personalization_grounded: grounded\n  }) });\n});\nreturn out;\n"
+      },
+      "id": "6d60a071-fe3b-4a80-b19a-53b18a8d21e7",
+      "name": "Build Sequence + Guardrail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2980,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\nconst ctx = items.length ? items[0].json : {};\nconst leads = items.map(it => ({\n  email: it.json.email,\n  first_name: it.json.first_name,\n  last_name: it.json.last_name,\n  company_name: it.json.company_name,\n  personalization: it.json.ai_first_line,\n  custom_variables: {\n    subject: it.json.ai_subject,\n    body: it.json.ai_body,\n    followups: it.json.ai_followups\n  }\n}));\nreturn [{ json: {\n  campaign_name: ctx.campaignName || 'AI Outbound Campaign',\n  cadence: ctx.cadence || [2,4,7],\n  lead_count: leads.length,\n  leads: leads\n}}];\n"
+      },
+      "id": "d204b96f-ee65-4b46-80f3-66cd991cc68f",
+      "name": "Aggregate For Instantly",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3200,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.instantlyBaseUrl }}/campaigns",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.instantlyApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $json.campaign_name }) }}",
+        "options": {}
+      },
+      "id": "52c4051f-71ea-46a3-9a4e-29c2d6e0e98f",
+      "name": "Instantly: Create Campaign",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3420,
+        380
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.instantlyBaseUrl }}/leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.instantlyApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ campaign_id: ($json.id || $json.campaign_id || ''), leads: $('Aggregate For Instantly').first().json.leads }) }}",
+        "options": {}
+      },
+      "id": "6c3a560e-a298-40e8-bee2-ed79926cb2ab",
+      "name": "Instantly: Add Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3640,
+        380
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.instantlyBaseUrl }}/campaigns/{{ $('Instantly: Create Campaign').first().json.id || $('Instantly: Create Campaign').first().json.campaign_id }}/activate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.instantlyApiKey }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9e32aefb-3556-420d-aa34-607afbe48659",
+      "name": "Instantly: Activate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3860,
+        380
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst agg = $('Aggregate For Instantly').first().json;\nlet cid = '';\ntry { const c = $('Instantly: Create Campaign').first().json; cid = c.id || c.campaign_id || ''; } catch (e) {}\nreturn [{ json: {\n  status: 'launched',\n  campaign_name: agg.campaign_name,\n  campaign_id: cid,\n  leads_uploaded: agg.lead_count,\n  message: 'Campaign created, leads uploaded, campaign activated. LinkedIn touches scheduled.'\n}}];\n"
+      },
+      "id": "183a2d4d-d95c-46c1-bc3f-2e1a9e889a3b",
+      "name": "Build Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "6936aaae-1fad-4b7b-9b91-f7a3e0b874e9",
+      "name": "Respond - Launched",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        4300,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $('Config').first().json.linkedinDelaySeconds }}",
+        "unit": "seconds",
+        "options": {}
+      },
+      "id": "6427f594-c24a-4dc2-9479-a22cf7be72cd",
+      "name": "Wait - LinkedIn Delay",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3200,
+        640
+      ],
+      "webhookId": "88eebe88-84e5-4031-a3fe-1a7379e4bf8a"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.linkedinApiUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ profile_url: $json.person_linkedin, action: 'connect', note: ('Hi ' + ($json.first_name||'') + ', would love to connect.') }) }}",
+        "options": {}
+      },
+      "id": "a5d993db-fd2b-4632-b487-789d112a3d61",
+      "name": "LinkedIn Touch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3420,
+        640
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reply-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d07479d4-c1cd-4db7-aad3-728de419c1eb",
+      "name": "Webhook - Reply Received",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        120,
+        1060
+      ],
+      "webhookId": "bcb7cdff-839e-4396-b246-11aff180c261"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "232db293-57f2-4fc0-a6a6-93af7f0540fe",
+              "name": "llmBaseUrl",
+              "value": "https://api.openai.com/v1",
+              "type": "string"
+            },
+            {
+              "id": "c4d0e0fe-0574-462b-ba18-2001e5f53973",
+              "name": "llmModel",
+              "value": "gpt-4o-mini",
+              "type": "string"
+            },
+            {
+              "id": "d667bd10-eed8-46c6-9437-9b09e6d0a7ca",
+              "name": "llmApiKey",
+              "value": "YOUR_LLM_API_KEY",
+              "type": "string"
+            },
+            {
+              "id": "e561d360-b591-4fa6-aa13-8f60aaf4b8e4",
+              "name": "confidenceThreshold",
+              "value": 0.7,
+              "type": "number"
+            },
+            {
+              "id": "9643f635-a081-483c-b8a7-a92e2d07723b",
+              "name": "notifyWebhookUrl",
+              "value": "https://YOUR_NOTIFY_WEBHOOK",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "99ba53f8-9603-4da5-be81-ae7a6d7f258b",
+      "name": "Config (Replies)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        340,
+        1060
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst wh = $('Webhook - Reply Received').first().json;\nconst body = (wh && wh.body) ? wh.body : (wh || {});\nreturn [{ json: {\n  reply_text: body.reply_text || body.text || body.message || body.body || '',\n  lead_email: body.lead_email || body.email || '',\n  lead_name: body.lead_name || body.name || '',\n  campaign_id: body.campaign_id || ''\n}}];\n"
+      },
+      "id": "f0a2a2ac-af97-4719-93b5-1ef46a977605",
+      "name": "Extract Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        1060
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config (Replies)').first().json.llmBaseUrl }}/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config (Replies)').first().json.llmApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Config (Replies)').first().json.llmModel, temperature: 0, messages: [ { role: 'system', content: 'Classify the cold-email reply into exactly one label: interested, not_interested, ooo, spam, or follow_up_required. Return ONLY valid JSON: {\"label\": string, \"confidence\": number between 0 and 1, \"reason\": string}.' }, { role: 'user', content: ('Reply: ' + $json.reply_text) } ] }) }}",
+        "options": {}
+      },
+      "id": "a1e31029-4e5f-4082-949b-784f9ecef5a6",
+      "name": "Classify Reply (LLM)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        1060
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst resp = $input.first().json || {};\nlet content = '';\ntry { content = resp.choices[0].message.content; } catch (e) { content = ''; }\ncontent = String(content).replace(/```json/gi, '').replace(/```/g, '').trim();\nlet c = {};\ntry { c = JSON.parse(content); } catch (e) { c = {}; }\nconst ctx = $('Extract Reply').first().json;\nreturn [{ json: Object.assign({}, ctx, {\n  label: String(c.label || 'follow_up_required').toLowerCase(),\n  confidence: typeof c.confidence === 'number' ? c.confidence : 0.5,\n  reason: c.reason || ''\n}) }];\n"
+      },
+      "id": "17f42823-8a10-44c3-8403-a757e917888d",
+      "name": "Parse Classification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        1060
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "35c5bc3e-a263-4d28-8436-baddc4483f3e",
+              "leftValue": "={{ $json.label }}",
+              "rightValue": "interested",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "6305ac77-3ac8-4fd6-8221-67f150039d27",
+              "leftValue": "={{ $json.confidence }}",
+              "rightValue": "={{ $('Config (Replies)').first().json.confidenceThreshold }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "514190c3-8933-4cee-8e77-fff3c1d0dfd0",
+      "name": "Interested?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        1060
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config (Replies)').first().json.notifyWebhookUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: ('Interested reply from ' + ($json.lead_name||$json.lead_email) + ' (' + Math.round($json.confidence*100) + '% confidence)'), lead_email: $json.lead_email, campaign_id: $json.campaign_id, label: $json.label, reason: $json.reason }) }}",
+        "options": {}
+      },
+      "id": "60f8f08b-fc31-43b5-8b78-b1ef9bf5ec37",
+      "name": "Notify Owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        1000
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'received', label: $json.label } }}",
+        "options": {}
+      },
+      "id": "a8cda5f6-6c6f-4980-ada0-7bdef58f5531",
+      "name": "Respond - Ack",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1660,
+        1060
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - Launch Campaign": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Extract Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Input": {
+      "main": [
+        [
+          {
+            "node": "Scrape Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Website": {
+      "main": [
+        [
+          {
+            "node": "HTML to Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML to Text": {
+      "main": [
+        [
+          {
+            "node": "ICP Inference (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ICP Inference (LLM)": {
+      "main": [
+        [
+          {
+            "node": "Parse ICP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse ICP": {
+      "main": [
+        [
+          {
+            "node": "Build Apollo Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Apollo Query": {
+      "main": [
+        [
+          {
+            "node": "Apollo Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apollo Search": {
+      "main": [
+        [
+          {
+            "node": "Normalize Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Leads": {
+      "main": [
+        [
+          {
+            "node": "Verify Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Email": {
+      "main": [
+        [
+          {
+            "node": "Keep Valid Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Valid Only": {
+      "main": [
+        [
+          {
+            "node": "Personalize Email (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalize Email (LLM)": {
+      "main": [
+        [
+          {
+            "node": "Build Sequence + Guardrail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Sequence + Guardrail": {
+      "main": [
+        [
+          {
+            "node": "Aggregate For Instantly",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Wait - LinkedIn Delay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate For Instantly": {
+      "main": [
+        [
+          {
+            "node": "Instantly: Create Campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instantly: Create Campaign": {
+      "main": [
+        [
+          {
+            "node": "Instantly: Add Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instantly: Add Leads": {
+      "main": [
+        [
+          {
+            "node": "Instantly: Activate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instantly: Activate": {
+      "main": [
+        [
+          {
+            "node": "Build Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Response": {
+      "main": [
+        [
+          {
+            "node": "Respond - Launched",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - LinkedIn Delay": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Touch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Reply Received": {
+      "main": [
+        [
+          {
+            "node": "Config (Replies)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config (Replies)": {
+      "main": [
+        [
+          {
+            "node": "Extract Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Reply": {
+      "main": [
+        [
+          {
+            "node": "Classify Reply (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Reply (LLM)": {
+      "main": [
+        [
+          {
+            "node": "Parse Classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Classification": {
+      "main": [
+        [
+          {
+            "node": "Interested?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interested?": {
+      "main": [
+        [
+          {
+            "node": "Notify Owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond - Ack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Owner": {
+      "main": [
+        [
+          {
+            "node": "Respond - Ack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

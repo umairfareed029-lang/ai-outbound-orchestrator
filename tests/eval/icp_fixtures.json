@@ -1,0 +1,161 @@
+[
+ {
+  "slug": "brightdesk",
+  "path": "/demo-sites/brightdesk/",
+  "category": "support_software",
+  "roles_any": [
+   "Head of Customer Support",
+   "Customer Support Manager",
+   "Customer Success Manager",
+   "Head of Customer Experience"
+  ],
+  "sizes_any": [
+   "11-50",
+   "51-200"
+  ]
+ },
+ {
+  "slug": "routewise",
+  "path": "/demo-sites/routewise/",
+  "category": "logistics_software",
+  "roles_any": [
+   "Operations Director",
+   "Fleet Manager",
+   "Head of Logistics",
+   "Transport Manager"
+  ],
+  "sizes_any": [
+   "51-200",
+   "201-1000"
+  ]
+ },
+ {
+  "slug": "pipelineforge",
+  "path": "/demo-sites/pipelineforge/",
+  "category": "lead_generation_agency",
+  "roles_any": [
+   "Founder",
+   "CEO",
+   "Head of Sales",
+   "VP of Sales"
+  ],
+  "sizes_any": [
+   "11-50",
+   "51-200",
+   "1-10"
+  ]
+ },
+ {
+  "slug": "hireloop",
+  "path": "/demo-sites/hireloop/",
+  "category": "hr_software",
+  "roles_any": [
+   "HR Director",
+   "Head of Talent Acquisition",
+   "Talent Acquisition Manager",
+   "Head of People"
+  ],
+  "sizes_any": [
+   "51-200",
+   "201-1000"
+  ]
+ },
+ {
+  "slug": "ledgerleaf",
+  "path": "/demo-sites/ledgerleaf/",
+  "category": "accounting_software",
+  "roles_any": [
+   "Finance Manager",
+   "CFO",
+   "Founder",
+   "Owner",
+   "Financial Controller"
+  ],
+  "sizes_any": [
+   "1-10",
+   "11-50"
+  ]
+ },
+ {
+  "slug": "shieldpoint",
+  "path": "/demo-sites/shieldpoint/",
+  "category": "cybersecurity",
+  "roles_any": [
+   "IT Director",
+   "CISO",
+   "Head of IT",
+   "IT Manager"
+  ],
+  "sizes_any": [
+   "201-1000",
+   "51-200",
+   "1000+"
+  ]
+ },
+ {
+  "slug": "cartpulse",
+  "path": "/demo-sites/cartpulse/",
+  "category": "ecommerce_tools",
+  "roles_any": [
+   "Head of E-commerce",
+   "E-commerce Manager",
+   "Head of Growth",
+   "Founder"
+  ],
+  "sizes_any": [
+   "11-50",
+   "51-200"
+  ]
+ },
+ {
+  "slug": "brightside",
+  "path": "/demo-sites/brightside/",
+  "category": "marketing_agency",
+  "roles_any": [
+   "Marketing Director",
+   "Head of Marketing",
+   "CMO",
+   "Founder"
+  ],
+  "sizes_any": [
+   "11-50",
+   "51-200"
+  ]
+ },
+ {
+  "slug": "classwise",
+  "path": "/demo-sites/classwise/",
+  "category": "edtech",
+  "roles_any": [
+   "Principal",
+   "Head of Learning and Development",
+   "L&D Manager",
+   "Director of Academics"
+  ],
+  "sizes_any": [
+   "51-200",
+   "201-1000"
+  ]
+ },
+ {
+  "slug": "buildtrack",
+  "path": "/demo-sites/buildtrack/",
+  "category": "construction_software",
+  "roles_any": [
+   "Project Manager",
+   "Construction Director",
+   "Operations Director",
+   "Site Manager"
+  ],
+  "sizes_any": [
+   "51-200",
+   "201-1000"
+  ]
+ },
+ {
+  "slug": "nimbus-app",
+  "path": "/demo-sites/nimbus-app/",
+  "category": null,
+  "low_confidence": true
+ }
+]

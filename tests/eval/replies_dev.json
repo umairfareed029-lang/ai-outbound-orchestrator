@@ -1,0 +1,602 @@
+[
+ {
+  "text": "Definitely worth a conversation. Send me an invite for Friday.",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-001"
+ },
+ {
+  "text": "This looks relevant for our expansion into the UK. Happy to explore.",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-002"
+ },
+ {
+  "text": "Hey, I'd like to learn more. Do you have a short deck you can share before we book something?\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-003"
+ },
+ {
+  "text": "Interesting! Our CEO asked me to look into tools like this. Let's set something up.",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-004"
+ },
+ {
+  "text": "Your email came at the right time - our churn numbers are not great. Let's discuss.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-005"
+ },
+ {
+  "text": "can you send pricing? we are 40 people",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-006"
+ },
+ {
+  "text": "Ja, gerne. Send me some information and let's book a call next week.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-007"
+ },
+ {
+  "text": "Sure, Tuesday at 11 works for me. Use this calendar invite address.",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-008"
+ },
+ {
+  "text": "Good timing actually, our current vendor contract ends next month. What would switching involve?\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-009"
+ },
+ {
+  "text": "Would love to see how other agencies use it. Can we meet next Tuesday?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-010"
+ },
+ {
+  "text": "Please share pricing and implementation timeline, we'd like to move fast.",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-011"
+ },
+ {
+  "text": "This could help us. Can you do a demo for me and our head of support on Monday?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-012"
+ },
+ {
+  "text": "Hi! Yes I'm interested, how much does it cost per seat?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-013"
+ },
+ {
+  "text": "Ok, I'm listening. What results have similar companies seen? Happy to do a call.",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-014"
+ },
+ {
+  "text": "We tried something similar last year and it didn't work, but I'm curious what you do differently. Let's talk.",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-015"
+ },
+ {
+  "text": "I'd be keen to see a demo. What days do you have available?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-016"
+ },
+ {
+  "text": "I'm open to a quick intro call. What is the minimum contract length?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-017"
+ },
+ {
+  "text": "Appreciate the personal touch. I'd like to know more, are you free on the 14th?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-018"
+ },
+ {
+  "text": "Hi, that first line made me smile. Sure, let's talk - how about Wednesday 3pm UK time?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-019"
+ },
+ {
+  "text": "Ok sounds good, what's the next step?\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "interested",
+  "unsubscribe": false,
+  "id": "dev-020"
+ },
+ {
+  "text": "We're happy with our current setup, no change planned.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-021"
+ },
+ {
+  "text": "We are not looking for this kind of service at the moment and don't expect to be.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-022"
+ },
+ {
+  "text": "No thank you, this isn't a priority for us.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-023"
+ },
+ {
+  "text": "I have no interest in this. Take me off your mailing list.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "not_interested",
+  "unsubscribe": true,
+  "id": "dev-024"
+ },
+ {
+  "text": "We reviewed it with the team and decided it's not something we need.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-025"
+ },
+ {
+  "text": "Not interested. Please do not follow up.",
+  "label": "not_interested",
+  "unsubscribe": true,
+  "id": "dev-026"
+ },
+ {
+  "text": "We closed this project last month so there is nothing to discuss.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-027"
+ },
+ {
+  "text": "Not looking to change providers. Please take me off your list.",
+  "label": "not_interested",
+  "unsubscribe": true,
+  "id": "dev-028"
+ },
+ {
+  "text": "Remove me from your list please.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "not_interested",
+  "unsubscribe": true,
+  "id": "dev-029"
+ },
+ {
+  "text": "Not interested, thanks.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-030"
+ },
+ {
+  "text": "We are a nonprofit with no budget for software right now. Not interested.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-031"
+ },
+ {
+  "text": "Pass.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-032"
+ },
+ {
+  "text": "Thanks but we handle this in-house.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-033"
+ },
+ {
+  "text": "Not for us, cheers.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-034"
+ },
+ {
+  "text": "No thanks - please unsubscribe me from this sequence.",
+  "label": "not_interested",
+  "unsubscribe": true,
+  "id": "dev-035"
+ },
+ {
+  "text": "We already use Zendesk and are happy with it. Good luck though.",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-036"
+ },
+ {
+  "text": "Thanks, but no thanks.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-037"
+ },
+ {
+  "text": "Honestly not interested in cold outreach tools.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "not_interested",
+  "unsubscribe": false,
+  "id": "dev-038"
+ },
+ {
+  "text": "Please don't contact me again.",
+  "label": "not_interested",
+  "unsubscribe": true,
+  "id": "dev-039"
+ },
+ {
+  "text": "Please opt me out of future emails.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "not_interested",
+  "unsubscribe": true,
+  "id": "dev-040"
+ },
+ {
+  "text": "Auto-reply: I am away at a conference this week. Responses will be delayed.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-041"
+ },
+ {
+  "text": "Abwesenheitsnotiz: Ich bin bis zum 10. Januar nicht im Büro. I am out of office until 10 January.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-042"
+ },
+ {
+  "text": "Thank you for your message. I'm on a sabbatical until April and not monitoring this inbox.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-043"
+ },
+ {
+  "text": "Auto response: Your email has been received. I am currently away and will reply when I return on 4/12.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-044"
+ },
+ {
+  "text": "Automated message: I'm on leave until 12 March.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-045"
+ },
+ {
+  "text": "Hello, I'm on paternity leave for the next two weeks. My colleague Lars will help you meanwhile.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-046"
+ },
+ {
+  "text": "OOO until Monday. For billing questions write to accounts@company.co.uk.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-047"
+ },
+ {
+  "text": "I am currently on sick leave and will respond when I return.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-048"
+ },
+ {
+  "text": "Please note I'm on annual leave from 22 Dec to 2 Jan returning on 3 Jan.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-049"
+ },
+ {
+  "text": "Automatic reply: I am attending training until Friday and have limited access to my inbox.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-050"
+ },
+ {
+  "text": "Away until Monday 8 Dec - limited email access. Please contact the team inbox for anything time-sensitive.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-051"
+ },
+ {
+  "text": "This mailbox is not monitored over the weekend. I will reply on Monday.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-052"
+ },
+ {
+  "text": "Thank you for contacting me. I am at a client site all week and checking emails only occasionally.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-053"
+ },
+ {
+  "text": "I'm away on business travel and will be back in the office on the 9th.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-054"
+ },
+ {
+  "text": "Auto-reply: I'm currently offline for Ramadan hours and will reply within 3 business days.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-055"
+ },
+ {
+  "text": "Hello, I am out of the office on Eid holidays and will return next Tuesday.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-056"
+ },
+ {
+  "text": "Bin im Urlaub. Back on the 14th.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-057"
+ },
+ {
+  "text": "I'm out of the office with no access to email. If your matter is urgent call the main office line.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-058"
+ },
+ {
+  "text": "Hi there, I'm on maternity leave until June. Please contact sarah.k@company.com in my absence.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-059"
+ },
+ {
+  "text": "I'm out today for a family event. I'll catch up on email tomorrow.",
+  "label": "ooo",
+  "unsubscribe": false,
+  "id": "dev-060"
+ },
+ {
+  "text": "Timing is bad, we're closing the quarter. Try me again next month.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-061"
+ },
+ {
+  "text": "Send me a reminder after the 15th, I'm swamped until then.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-062"
+ },
+ {
+  "text": "Do you work with companies in healthcare? We have strict compliance needs.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-063"
+ },
+ {
+  "text": "Busy season right now - follow up in February please.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-064"
+ },
+ {
+  "text": "What is the catch here?",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-065"
+ },
+ {
+  "text": "I'm new in this role, give me a month to settle in and then follow up.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-066"
+ },
+ {
+  "text": "Can you follow up in a couple of months? We're in the middle of a migration.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-067"
+ },
+ {
+  "text": "Maybe later in the year. Ping me in September.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-068"
+ },
+ {
+  "text": "How did you find us?\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-069"
+ },
+ {
+  "text": "Is this a paid service or a free tool?",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-070"
+ },
+ {
+  "text": "Not right now, but reach out again in Q2 when we finalise the budget.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-071"
+ },
+ {
+  "text": "You should talk to our procurement team. Their address is purchasing@company.com.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-072"
+ },
+ {
+  "text": "Hmm, not sure. What makes you different from Intercom?",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-073"
+ },
+ {
+  "text": "We're restructuring. Let's reconnect when things settle down, maybe in spring.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-074"
+ },
+ {
+  "text": "Who are you and how did you get my email?\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-075"
+ },
+ {
+  "text": "I need to understand the costs before I can say anything. Is it per user?",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-076"
+ },
+ {
+  "text": "Can you clarify whether this replaces our CRM or sits on top of it?",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-077"
+ },
+ {
+  "text": "I'll pass this to my manager and get back to you.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-078"
+ },
+ {
+  "text": "We're being acquired, so all purchases are frozen until the deal closes. Try again later.",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-079"
+ },
+ {
+  "text": "Not this quarter. Circle back in Q3.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "follow_up_required",
+  "unsubscribe": false,
+  "id": "dev-080"
+ },
+ {
+  "text": "Earn $5,000 a week from home!!! Limited spots available, act now.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-081"
+ },
+ {
+  "text": "Our app development team can build your MVP in 30 days. Book a call with our sales rep.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-082"
+ },
+ {
+  "text": "Automatic notice: this address only accepts mail from approved senders. Your message has been logged.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-083"
+ },
+ {
+  "text": "LIMITED TIME: Buy one get one free on all printer cartridges.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-084"
+ },
+ {
+  "text": "Get verified leads at $0.01 each. 10 million contacts database for sale.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-085"
+ },
+ {
+  "text": "Your message could not be processed. Please verify your account by logging in here: http://secure-verify-login.example",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-086"
+ },
+ {
+  "text": "Message received by the ticketing system. An agent will be assigned shortly.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-087"
+ },
+ {
+  "text": "Hey, want to guest post on our high DA blog? We charge $150 per article.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-088"
+ },
+ {
+  "text": "Boost your Amazon sales with our PPC agency. Free consultation this week only.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-089"
+ },
+ {
+  "text": "Thank you for contacting us! This is an automated confirmation that we received your inquiry.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-090"
+ },
+ {
+  "text": "Your email has been received by our sales system. Reference number: SR-22091.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-091"
+ },
+ {
+  "text": "Thank you for your email. Your ticket #48213 has been created. Our support team will respond within 48 hours.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-092"
+ },
+ {
+  "text": "Congratulations! You have been selected to receive a free iPhone. Click here to claim your prize.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-093"
+ },
+ {
+  "text": "We noticed you are using WordPress. Our security plugin blocks 99% of hackers - try it free.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-094"
+ },
+ {
+  "text": "Click to unsubscribe from our newsletter or update your preferences. Weekly digest #112.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-095"
+ },
+ {
+  "text": "Get a loan of up to $50,000 approved in 24 hours with no credit check.\n\nOn Tue, 9 Dec 2026 at 10:14, Umair Fareed <umair@outreach.example> wrote:\n> Hi, I noticed your team is growing quickly and wanted to share how we help teams like yours book more meetings.\n> Would you be open to a 15 minute call next week?",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-096"
+ },
+ {
+  "text": "Hello dear, I found your profile interesting and would like to know you better. Write me back.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-097"
+ },
+ {
+  "text": "Dear Sir/Madam, I am a prince and need your help transferring funds. You will receive 30%.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-098"
+ },
+ {
+  "text": "Crypto investment opportunity with guaranteed 40% monthly returns. DM for details.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-099"
+ },
+ {
+  "text": "Delivery Status Notification: your message is queued and will be retried. This is an automated system message.",
+  "label": "spam",
+  "unsubscribe": false,
+  "id": "dev-100"
+ }
+]

@@ -1,0 +1,281 @@
+[
+ {
+  "id": "g01",
+  "sources": [
+   "Northwind Freight opened a second distribution hub in Leeds this year."
+  ],
+  "first_line": "I saw that Northwind Freight opened a second distribution hub in Leeds this year, congrats on the growth.",
+  "expected": "pass"
+ },
+ {
+  "id": "g02",
+  "sources": [
+   "Northwind Freight opened a second distribution hub in Leeds this year."
+  ],
+  "first_line": "Noticed you opened a second distribution hub in Leeds this year.",
+  "expected": "pass"
+ },
+ {
+  "id": "g03",
+  "sources": [
+   "The team of 38 people serves customers in 14 countries."
+  ],
+  "first_line": "Impressive that your team of 38 people serves customers in 14 countries.",
+  "expected": "pass"
+ },
+ {
+  "id": "g04",
+  "sources": [
+   "Haulage and courier companies use RouteWise to reduce mileage by an average of 18 percent."
+  ],
+  "first_line": "I read that courier companies use RouteWise to reduce mileage by an average of 18 percent.",
+  "expected": "pass"
+ },
+ {
+  "id": "g05",
+  "sources": [
+   "Kestrel Foods is hiring 6 warehouse supervisors for its Bristol site."
+  ],
+  "first_line": "Saw on your careers page that Kestrel Foods is hiring 6 warehouse supervisors for its Bristol site.",
+  "expected": "pass"
+ },
+ {
+  "id": "g06",
+  "sources": [
+   "Our customers include parcel carriers, food distributors and building merchants."
+  ],
+  "first_line": "Your customers include parcel carriers, food distributors and building merchants, which caught my eye.",
+  "expected": "pass"
+ },
+ {
+  "id": "g07",
+  "sources": [
+   "Halden Analytics launched a new forecasting module for retail planners in March."
+  ],
+  "first_line": "Saw that Halden Analytics launched a new forecasting module for retail planners in March.",
+  "expected": "pass"
+ },
+ {
+  "id": "g08",
+  "sources": [
+   "Northwind Freight opened a second distribution hub in Leeds this year.",
+   "Halden Analytics launched a new forecasting module for retail planners in March."
+  ],
+  "first_line": "Congrats, Halden Analytics launched a new forecasting module for retail planners in March.",
+  "expected": "pass"
+ },
+ {
+  "id": "g09",
+  "sources": [
+   "The team of 38 people serves customers in 14 countries."
+  ],
+  "first_line": "Your team of 38 people serves customers in 14 countries - that is a lot of time zones.",
+  "expected": "pass"
+ },
+ {
+  "id": "g10",
+  "sources": [
+   "Kestrel Foods is hiring 6 warehouse supervisors for its Bristol site."
+  ],
+  "first_line": "Noticed Kestrel Foods is hiring 6 warehouse supervisors, so the Bristol site must be busy.",
+  "expected": "pass"
+ },
+ {
+  "id": "g11",
+  "sources": [
+   "Halden Analytics launched a new forecasting module for retail planners in March."
+  ],
+  "first_line": "Launched a new forecasting module for retail planners - nice move.",
+  "expected": "pass"
+ },
+ {
+  "id": "g12",
+  "sources": [
+   "Haulage and courier companies use RouteWise to reduce mileage by an average of 18 percent."
+  ],
+  "first_line": "Saw your customers reduce mileage by an average of 18 percent with RouteWise.",
+  "expected": "pass"
+ },
+ {
+  "id": "g13",
+  "sources": [
+   "Our customers include parcel carriers, food distributors and building merchants."
+  ],
+  "first_line": "I noticed your customers include parcel carriers and food distributors.",
+  "expected": "pass"
+ },
+ {
+  "id": "g14",
+  "sources": [
+   "Northwind Freight opened a second distribution hub in Leeds this year."
+  ],
+  "first_line": "Opened a second distribution hub in Leeds this year? That is quick expansion.",
+  "expected": "pass"
+ },
+ {
+  "id": "g15",
+  "sources": [
+   "The team of 38 people serves customers in 14 countries."
+  ],
+  "first_line": "With a team of 38 people serving customers in 14 countries, support must be busy.",
+  "expected": "pass"
+ },
+ {
+  "id": "g16",
+  "sources": [
+   "Northwind Freight opened a second distribution hub in Leeds this year."
+  ],
+  "first_line": "Congrats on closing your Series A round last month!",
+  "expected": "fail"
+ },
+ {
+  "id": "g17",
+  "sources": [
+   "Northwind Freight opened a second distribution hub in Leeds this year."
+  ],
+  "first_line": "Congrats on winning the Logistics Company of the Year award.",
+  "expected": "fail"
+ },
+ {
+  "id": "g18",
+  "sources": [
+   "The team of 38 people serves customers in 14 countries."
+  ],
+  "first_line": "Your team of 45 people serves customers in 20 countries.",
+  "expected": "fail"
+ },
+ {
+  "id": "g19",
+  "sources": [
+   "Haulage and courier companies use RouteWise to reduce mileage by an average of 18 percent."
+  ],
+  "first_line": "Huge congrats on reducing mileage by 40 percent for your customers.",
+  "expected": "fail"
+ },
+ {
+  "id": "g20",
+  "sources": [
+   "Kestrel Foods is hiring 6 warehouse supervisors for its Bristol site."
+  ],
+  "first_line": "I saw that Kestrel Foods raised 5 million to expand its Bristol site.",
+  "expected": "fail"
+ },
+ {
+  "id": "g21",
+  "sources": [
+   "Halden Analytics launched a new forecasting module for retail planners in March."
+  ],
+  "first_line": "Loved your CEO's latest LinkedIn post about forecasting.",
+  "expected": "fail"
+ },
+ {
+  "id": "g22",
+  "sources": [
+   "Northwind Freight opened a second distribution hub in Leeds this year."
+  ],
+  "first_line": "Your company is clearly the market leader in UK logistics.",
+  "expected": "fail"
+ },
+ {
+  "id": "g23",
+  "sources": [
+   "Our customers include parcel carriers, food distributors and building merchants."
+  ],
+  "first_line": "I noticed you were recently acquired by a larger logistics group.",
+  "expected": "fail"
+ },
+ {
+  "id": "g24",
+  "sources": [
+   "The team of 38 people serves customers in 14 countries."
+  ],
+  "first_line": "Hope you are doing well.",
+  "expected": "fail"
+ },
+ {
+  "id": "g25",
+  "sources": [
+   "Halden Analytics launched a new forecasting module for retail planners in March."
+  ],
+  "first_line": "Halden Analytics launched a new module.",
+  "expected": "fail"
+ },
+ {
+  "id": "g26",
+  "sources": [
+   "Northwind Freight opened a second distribution hub in Leeds this year."
+  ],
+  "first_line": "Northwind Freight is growing fast.",
+  "expected": "fail"
+ },
+ {
+  "id": "g27",
+  "sources": [
+   "Kestrel Foods is hiring 6 warehouse supervisors for its Bristol site."
+  ],
+  "first_line": "Saw that Kestrel Foods is hiring 60 warehouse supervisors for its Bristol site.",
+  "expected": "fail"
+ },
+ {
+  "id": "g28",
+  "sources": [
+   "Haulage and courier companies use RouteWise to reduce mileage by an average of 18 percent."
+  ],
+  "first_line": "Congrats on your IPO, and I read that courier companies use RouteWise to reduce mileage.",
+  "expected": "fail"
+ },
+ {
+  "id": "g29",
+  "sources": [
+   "Halden Analytics launched a new forecasting module for retail planners in March."
+  ],
+  "first_line": "Saw that Halden Analytics launched a new forecasting module for retail planners in March, right after your $12M funding round.",
+  "expected": "fail"
+ },
+ {
+  "id": "g30",
+  "sources": [
+   "Our customers include parcel carriers, food distributors and building merchants."
+  ],
+  "first_line": "Your customers include parcel carriers, food distributors and building merchants, and you were named a top 10 startup.",
+  "expected": "fail"
+ },
+ {
+  "id": "g31",
+  "sources": [],
+  "first_line": "I saw that you opened a new office in Leeds this year.",
+  "expected": "fail"
+ },
+ {
+  "id": "g32",
+  "sources": [
+   "The team of 38 people serves customers in 14 countries."
+  ],
+  "first_line": "I came across your website while researching companies in your space.",
+  "expected": "fail"
+ },
+ {
+  "id": "g33",
+  "sources": [
+   "Northwind Freight opened a second distribution hub in Leeds this year."
+  ],
+  "first_line": "I saw that Northwind Freight opened a second distribution hub in Leeds this year and I think our platform would help you scale your operations efficiently across every warehouse you run.",
+  "expected": "fail"
+ },
+ {
+  "id": "g34",
+  "sources": [
+   "Haulage and courier companies use RouteWise to reduce mileage by an average of 18 percent."
+  ],
+  "first_line": "Your customers cut mileage a lot.",
+  "expected": "fail"
+ },
+ {
+  "id": "g35",
+  "sources": [
+   "Kestrel Foods is hiring 6 warehouse supervisors for its Bristol site."
+  ],
+  "first_line": "Kestrel Foods, the fastest-growing food company in Europe, is hiring.",
+  "expected": "fail"
+ }
+]
