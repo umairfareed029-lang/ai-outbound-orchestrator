@@ -1,0 +1,497 @@
+{
+  "generated_at": "2026-12-17T12:15:03.541Z",
+  "source_sha256": "b17d83defd85fb91a9ff87646f7409aa3f3f1431087bf885d11a5752836ed2ab",
+  "source_files": 141,
+  "node": "v22.23.5",
+  "platform": "linux x64",
+  "database": "PGlite (embedded PostgreSQL, fresh folder per test file)",
+  "runs": [
+    {
+      "run": 1,
+      "tests": 89,
+      "pass": 89,
+      "fail": 0,
+      "seconds": 28,
+      "exitCode": 0
+    },
+    {
+      "run": 2,
+      "tests": 89,
+      "pass": 89,
+      "fail": 0,
+      "seconds": 28.3,
+      "exitCode": 0
+    },
+    {
+      "run": 3,
+      "tests": 89,
+      "pass": 89,
+      "fail": 0,
+      "seconds": 28.1,
+      "exitCode": 0
+    },
+    {
+      "run": 4,
+      "tests": 89,
+      "pass": 89,
+      "fail": 0,
+      "seconds": 27.4,
+      "exitCode": 0
+    },
+    {
+      "run": 5,
+      "tests": 89,
+      "pass": 89,
+      "fail": 0,
+      "seconds": 27.9,
+      "exitCode": 0
+    }
+  ],
+  "cases": [
+    {
+      "id": "M01",
+      "name": "M01 a provider cannot go live without a credential; saved keys are encrypted at rest and never returned",
+      "ok": true
+    },
+    {
+      "id": "M02",
+      "name": "M02 a live provider that cannot be reached is marked as an error with the reason",
+      "ok": true
+    },
+    {
+      "id": "M03",
+      "name": "M03 settings are validated and only administrators can change them",
+      "ok": true
+    },
+    {
+      "id": "M04",
+      "name": "M04 inbox pool: add, reject duplicates and bad addresses, pause and resume (quarantined inboxes warm up again)",
+      "ok": true
+    },
+    {
+      "id": "M05",
+      "name": "M05 GDPR erasure deletes every record of the person and keeps only a hash on the suppression list",
+      "ok": true
+    },
+    {
+      "id": "M06",
+      "name": "M06 retention purges lead CSV snapshots older than the retention period",
+      "ok": true
+    },
+    {
+      "id": "M07",
+      "name": "M07 unknown API routes return JSON 404 and invalid JSON returns 400",
+      "ok": true
+    },
+    {
+      "id": "M08",
+      "name": "M08 security headers are set on every response",
+      "ok": true
+    },
+    {
+      "id": "A01",
+      "name": "A01 first-run setup creates the administrator once; a second setup is refused",
+      "ok": true
+    },
+    {
+      "id": "A02",
+      "name": "A02 login succeeds with the right password and fails with the same message for a wrong password or unknown email",
+      "ok": true
+    },
+    {
+      "id": "A03",
+      "name": "A03 protected endpoints need a valid token",
+      "ok": true
+    },
+    {
+      "id": "A04",
+      "name": "A04 administrator creates an owner; owners cannot open administration endpoints",
+      "ok": true
+    },
+    {
+      "id": "A05",
+      "name": "A05 the last active administrator cannot be demoted or deactivated",
+      "ok": true
+    },
+    {
+      "id": "A06",
+      "name": "A06 a deactivated user is signed out and cannot sign in",
+      "ok": true
+    },
+    {
+      "id": "A07",
+      "name": "A07 forgot / reset password: reset email is written to the outbox, the link works once and expires the old password",
+      "ok": true
+    },
+    {
+      "id": "A08",
+      "name": "A08 changing the password issues a new token; tokens issued before the change stop working",
+      "ok": true
+    },
+    {
+      "id": "A09",
+      "name": "A09 passwords are stored as bcrypt hashes",
+      "ok": true
+    },
+    {
+      "id": "C01",
+      "name": "C01 campaign setup validation follows the SDD input constraints",
+      "ok": true
+    },
+    {
+      "id": "C02",
+      "name": "C02 analyse website: scrape + ICP inference fill the ICP, record two jobs and audit entries, and track user edits",
+      "ok": true
+    },
+    {
+      "id": "C03",
+      "name": "C03 a JavaScript-only website gives low confidence and suggested ICP templates (error case A)",
+      "ok": true
+    },
+    {
+      "id": "C04",
+      "name": "C04 the ICP can be edited before launch; a campaign without buyer roles cannot launch",
+      "ok": true
+    },
+    {
+      "id": "C05",
+      "name": "C05 owners cannot see or change another owner's campaign; administrators can see it",
+      "ok": true
+    },
+    {
+      "id": "C06",
+      "name": "C06 launch runs fetch -> verify -> copy and stops for human review; only valid addresses get copy",
+      "ok": true
+    },
+    {
+      "id": "C07",
+      "name": "C07 leads list filters, pagination and the CSV export",
+      "ok": true
+    },
+    {
+      "id": "C08",
+      "name": "C08 editing copy re-runs the guardrail and warns about unsupported claims",
+      "ok": true
+    },
+    {
+      "id": "C09",
+      "name": "C09 sending cannot start without approvals or without free inboxes",
+      "ok": true
+    },
+    {
+      "id": "C10",
+      "name": "C10 start sending allocates inboxes, uploads approved leads and moves to the sending stage",
+      "ok": true
+    },
+    {
+      "id": "C11",
+      "name": "C11 pause and resume; a sending campaign cannot be deleted until paused",
+      "ok": true
+    },
+    {
+      "id": "C12",
+      "name": "C12 CSV import before launch adds valid rows, skips suppressed addresses, and is refused after launch",
+      "ok": true
+    },
+    {
+      "id": "R01",
+      "name": "R01 the webhook endpoint rejects requests without the shared token and malformed events",
+      "ok": true
+    },
+    {
+      "id": "R02",
+      "name": "R02 an email_sent event records the send, advances the lead and queues the LinkedIn touch 3 hours later",
+      "ok": true
+    },
+    {
+      "id": "R03",
+      "name": "R03 duplicate webhook deliveries are stored once and change nothing the second time",
+      "ok": true
+    },
+    {
+      "id": "R04",
+      "name": "R04 events for unknown campaigns or leads are kept for audit but not applied",
+      "ok": true
+    },
+    {
+      "id": "R05",
+      "name": "R05 an interested reply is classified, waits for review with a suggested reply and alerts the owner by email",
+      "ok": true
+    },
+    {
+      "id": "R06",
+      "name": "R06 Approve & Send needs a label and a message, sends once, and is recorded in the audit trail",
+      "ok": true
+    },
+    {
+      "id": "R07",
+      "name": "R07 an unsubscribe reply suppresses the address everywhere and blocks any further message",
+      "ok": true
+    },
+    {
+      "id": "R08",
+      "name": "R08 out-of-office replies do not stop the sequence; unclear replies wait for review with label unknown",
+      "ok": true
+    },
+    {
+      "id": "R09",
+      "name": "R09 label override and Mark Not Interested close the review",
+      "ok": true
+    },
+    {
+      "id": "R10",
+      "name": "R10 a hard bounce marks the send and the lead and adds the address to the suppression list",
+      "ok": true
+    },
+    {
+      "id": "F-A",
+      "name": "F-A website cannot be read: analysis fails with ICP templates and a notification",
+      "ok": true
+    },
+    {
+      "id": "F-B1",
+      "name": "F-B1 Apollo rate limit (429 twice): the fetch job backs off, retries and succeeds",
+      "ok": true
+    },
+    {
+      "id": "F-B2",
+      "name": "F-B2 Apollo down: after three failures the remaining leads switch to AmpleLeads",
+      "ok": true
+    },
+    {
+      "id": "F-C",
+      "name": "F-C AmpleLeads never finishes: after the 48 hour limit the campaign continues with a partial list from Apollo",
+      "ok": true
+    },
+    {
+      "id": "F-D",
+      "name": "F-D too many risky addresses: risky ones are re-verified once, then the campaign pauses for review",
+      "ok": true
+    },
+    {
+      "id": "F-E",
+      "name": "F-E Instantly upload fails once: the launch job retries and no lead is uploaded twice",
+      "ok": true
+    },
+    {
+      "id": "F-F",
+      "name": "F-F bounce spike: the campaign pauses automatically and the worst inbox is quarantined",
+      "ok": true
+    },
+    {
+      "id": "F-F2",
+      "name": "F-F2 a spam complaint pauses the campaign and quarantines the inbox that sent to the complainer (DEF-13)",
+      "ok": true
+    },
+    {
+      "id": "F-F3",
+      "name": "F-F3 when every inbox of a sending campaign is quarantined the campaign pauses with a clear reason (DEF-16)",
+      "ok": true
+    },
+    {
+      "id": "F-G",
+      "name": "F-G LinkedIn throttled: queued touches move back 24 hours and the owner is warned",
+      "ok": true
+    },
+    {
+      "id": "F-R",
+      "name": "F-R crash recovery: a job left \"running\" by a crash is run again without duplicating leads",
+      "ok": true
+    },
+    {
+      "id": "L01",
+      "name": "L01 provider tests call the documented endpoints with the right authentication",
+      "ok": true
+    },
+    {
+      "id": "L02",
+      "name": "L02 live analysis uses the LLM, validates its JSON and records the prompt and response",
+      "ok": true
+    },
+    {
+      "id": "L03",
+      "name": "L03 live sourcing: Apollo search + enrichment and an AmpleLeads run; MillionVerifier per address",
+      "ok": true
+    },
+    {
+      "id": "L04",
+      "name": "L04 live copywriting uses the LLM; the guardrail replaces an ungrounded first line and rejects an email with an invented funding claim",
+      "ok": true
+    },
+    {
+      "id": "L05",
+      "name": "L05 live launch: Instantly campaign, lead upload with copy variables, webhook registration and activation",
+      "ok": true
+    },
+    {
+      "id": "L06",
+      "name": "L06 Instantly webhooks drive sends and replies; the LLM classifies; Approve & Send calls the Instantly reply endpoint",
+      "ok": true
+    },
+    {
+      "id": "L07",
+      "name": "L07 Anthropic messages API is called with x-api-key and anthropic-version headers",
+      "ok": true
+    },
+    {
+      "id": "L08",
+      "name": "L08 when the LLM keeps returning invalid output the system falls back to the built-in engines",
+      "ok": true
+    },
+    {
+      "id": "L09",
+      "name": "L09 live campaigns are checked by the maintenance loop: bounces over the limit pause the campaign and call the Instantly pause endpoint (DEF-14)",
+      "ok": true
+    },
+    {
+      "id": "L10",
+      "name": "L10 sandbox and live data never mix: live sending is refused while a lead source is in sandbox mode, and a sandbox campaign stays simulated after keys are added (DEF-17)",
+      "ok": true
+    },
+    {
+      "id": "E01",
+      "name": "E01 full pipeline from website to review with both lead sources",
+      "ok": true
+    },
+    {
+      "id": "E02",
+      "name": "E02 approval, allocation (2 aged inboxes first) and launch",
+      "ok": true
+    },
+    {
+      "id": "E03",
+      "name": "E03 simulated sending runs to completion without duplicates, within limits and on cadence",
+      "ok": true
+    },
+    {
+      "id": "E04",
+      "name": "E04 LinkedIn touches are queued for every first email, respect the daily cap and go out 3 hours later",
+      "ok": true
+    },
+    {
+      "id": "E05",
+      "name": "E05 dashboard metrics agree with the raw tables",
+      "ok": true
+    },
+    {
+      "id": "U11",
+      "name": "U11 guardrail accepts a first line that quotes the source",
+      "ok": true
+    },
+    {
+      "id": "U12",
+      "name": "U12 guardrail rejects invented funding, changed numbers, unsupported rankings and long lines",
+      "ok": true
+    },
+    {
+      "id": "U13",
+      "name": "U13 built-in ICP rules: clear site gives high confidence, an empty JavaScript shell gives low confidence",
+      "ok": true
+    },
+    {
+      "id": "U14",
+      "name": "U14 ICP validation rejects incomplete LLM output and normalisation adds the operator region",
+      "ok": true
+    },
+    {
+      "id": "U15",
+      "name": "U15 built-in copywriter meets the email recipe for 200 sandbox leads (subject 4-7 words, body 120-160 words, grounded first line, no unsupported claims)",
+      "ok": true
+    },
+    {
+      "id": "U16",
+      "name": "U16 when a lead has no facts the copywriter uses a neutral opening and marks it not grounded",
+      "ok": true
+    },
+    {
+      "id": "U17",
+      "name": "U17 reply rules classify the sandbox reply texts and flag unsubscribes and complaints",
+      "ok": true
+    },
+    {
+      "id": "U18",
+      "name": "U18 suggested call slots fall on the next two working days in the prospect time zone",
+      "ok": true
+    },
+    {
+      "id": "U19",
+      "name": "U19 LLM JSON parsing tolerates code fences and surrounding text",
+      "ok": true
+    },
+    {
+      "id": "U20",
+      "name": "U20 LLM copy validation enforces word limits and follow-up count",
+      "ok": true
+    },
+    {
+      "id": "U21",
+      "name": "U21 Apollo search parameters and the Apollo web search link are built from the ICP",
+      "ok": true
+    },
+    {
+      "id": "U22",
+      "name": "U22 MillionVerifier results map to valid / risky / invalid",
+      "ok": true
+    },
+    {
+      "id": "U23",
+      "name": "U23 Instantly campaign body: schedule days, one step per follow-up, per-lead copy in custom variables",
+      "ok": true
+    },
+    {
+      "id": "U24",
+      "name": "U24 AmpleLeads export rows become normalised leads with provider descriptions as research",
+      "ok": true
+    },
+    {
+      "id": "U01",
+      "name": "U01 longest common run finds shared consecutive words, ignoring case and punctuation",
+      "ok": true
+    },
+    {
+      "id": "U02",
+      "name": "U02 quoted original message is stripped from a reply",
+      "ok": true
+    },
+    {
+      "id": "U03",
+      "name": "U03 CSV round trip keeps commas, quotes and new lines; formula cells are neutralised",
+      "ok": true
+    },
+    {
+      "id": "U04",
+      "name": "U04 provider secrets are encrypted with AES-256-GCM and tampering is detected",
+      "ok": true
+    },
+    {
+      "id": "U05",
+      "name": "U05 cadence validation accepts 2-4 gaps of 1-30 days only",
+      "ok": true
+    },
+    {
+      "id": "U06",
+      "name": "U06 URL, email, password and schedule validation",
+      "ok": true
+    },
+    {
+      "id": "U07",
+      "name": "U07 lead normalisation: size buckets, emails, URLs and full names",
+      "ok": true
+    },
+    {
+      "id": "U08",
+      "name": "U08 lead CSV import reports row errors and export uses the engine document columns",
+      "ok": true
+    },
+    {
+      "id": "U09",
+      "name": "U09 inbox allocation formula from the engine document",
+      "ok": true
+    },
+    {
+      "id": "U10",
+      "name": "U10 warmup limits: 10/day in week 1, 20/day in week 2, full limit after; throttled halves; paused sends nothing",
+      "ok": true
+    }
+  ]
+}

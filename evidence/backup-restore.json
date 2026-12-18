@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-17T12:11:46.577Z",
+  "source_sha256": "b17d83defd85fb91a9ff87646f7409aa3f3f1431087bf885d11a5752836ed2ab",
+  "database": "PGlite (embedded)",
+  "backupMs": 1054,
+  "restoreMs": 903,
+  "backupSizeKb": 5578,
+  "identicalAfterRestore": true,
+  "rowsAfterWipe": 0,
+  "tables": {
+    "users": {
+      "before": 2,
+      "after": 2,
+      "match": true
+    },
+    "campaigns": {
+      "before": 3,
+      "after": 3,
+      "match": true
+    },
+    "jobs": {
+      "before": 13,
+      "after": 13,
+      "match": true
+    },
+    "leads": {
+      "before": 210,
+      "after": 210,
+      "match": true
+    },
+    "email_sequences": {
+      "before": 162,
+      "after": 162,
+      "match": true
+    },
+    "inboxes": {
+      "before": 8,
+      "after": 8,
+      "match": true
+    },
+    "sends": {
+      "before": 221,
+      "after": 221,
+      "match": true
+    },
+    "reply_events": {
+      "before": 7,
+      "after": 7,
+      "match": true
+    },
+    "audit_logs": {
+      "before": 345,
+      "after": 345,
+      "match": true
+    },
+    "notifications": {
+      "before": 7,
+      "after": 7,
+      "match": true
+    },
+    "suppression_list": {
+      "before": 3,
+      "after": 3,
+      "match": true
+    },
+    "providers": {
+      "before": 0,
+      "after": 0,
+      "match": true
+    },
+    "settings": {
+      "before": 3,
+      "after": 3,
+      "match": true
+    },
+    "linkedin_touches": {
+      "before": 117,
+      "after": 117,
+      "match": true
+    },
+    "webhook_events": {
+      "before": 230,
+      "after": 230,
+      "match": true
+    },
+    "stored_files": {
+      "before": 4,
+      "after": 4,
+      "match": true
+    }
+  }
+}

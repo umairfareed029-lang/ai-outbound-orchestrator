@@ -1,0 +1,7 @@
+Frozen evaluation datasets (written before the classifier, guardrail and ICP rule code existed)
+Recorded: 2026-12-17T09:22:18Z
+ba561ff909aca99ade143c2a01d478a089c5edc9383db03bccf624bf5c93711c  tests/eval/replies_test.json
+bc45be00f3c02fbfd069c4e927d462d6c885eb901b108f443d315f536009efe5  tests/eval/replies_dev.json
+31caea58124d578eff54507ec22009a06dab2c06713c555694ae54450344027c  tests/eval/icp_fixtures.json
+b8ebeaa22acf3d8979ae978289553911945624e72b1a594976499b0226ad335f  tests/eval/guardrail_cases.json
+Recorded: 2026-12-17T09:23:38Z

@@ -1,0 +1,116 @@
+{
+  "generated_at": "2026-12-17T12:11:32.221Z",
+  "source_sha256": "b17d83defd85fb91a9ff87646f7409aa3f3f1431087bf885d11a5752836ed2ab",
+  "environment": {
+    "platform": "Linux 6.18.44-fc-v2771",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "memoryGb": 8.4,
+    "node": "v22.23.5",
+    "database": "embedded PostgreSQL (PGlite 0.6.3)",
+    "mode": "sandbox providers, built-in AI engines"
+  },
+  "databaseStartupMs": 2900,
+  "pipeline": [
+    {
+      "leads": 100,
+      "analyzeMs": 63,
+      "launchToReviewMs": 550,
+      "perStageMs": {
+        "fetch": 108,
+        "verify": 89,
+        "copy": 332
+      },
+      "perLeadCopyMs": 4,
+      "startSendingMs": 82,
+      "oneSimulatedDayMs": 389,
+      "validLeads": 83,
+      "sequences": 83,
+      "emailsOnDay1": 83
+    },
+    {
+      "leads": 500,
+      "analyzeMs": 52,
+      "launchToReviewMs": 1777,
+      "perStageMs": {
+        "fetch": 362,
+        "verify": 279,
+        "copy": 1122
+      },
+      "perLeadCopyMs": 2.9,
+      "startSendingMs": 216,
+      "oneSimulatedDayMs": 783,
+      "validLeads": 383,
+      "sequences": 383,
+      "emailsOnDay1": 150
+    },
+    {
+      "leads": 1000,
+      "analyzeMs": 29,
+      "launchToReviewMs": 3656,
+      "perStageMs": {
+        "fetch": 831,
+        "verify": 586,
+        "copy": 2221
+      },
+      "perLeadCopyMs": 2.8,
+      "startSendingMs": 445,
+      "oneSimulatedDayMs": 1370,
+      "validLeads": 788,
+      "sequences": 788,
+      "emailsOnDay1": 200
+    }
+  ],
+  "latency": {
+    "GET /campaigns": {
+      "n": 30,
+      "p50": 2.6,
+      "p95": 6.8,
+      "max": 8.7
+    },
+    "GET /campaigns/:id/dashboard": {
+      "n": 30,
+      "p50": 11.9,
+      "p95": 14.6,
+      "max": 16.6
+    },
+    "GET /campaigns/:id/leads (50 per page)": {
+      "n": 30,
+      "p50": 9.2,
+      "p95": 11.5,
+      "max": 11.6
+    },
+    "GET /campaigns/:id/sequences (20 per page)": {
+      "n": 30,
+      "p50": 13.3,
+      "p95": 17.2,
+      "max": 17.6
+    },
+    "GET /leads?q= (search)": {
+      "n": 30,
+      "p50": 18.1,
+      "p95": 30.7,
+      "max": 41.3
+    },
+    "GET /campaigns/:id/audit": {
+      "n": 30,
+      "p50": 7,
+      "p95": 11.3,
+      "max": 12
+    },
+    "POST /webhooks/instantly (reply_received)": {
+      "n": 100,
+      "p50": 5.7,
+      "p95": 13.9,
+      "max": 21.8,
+      "throughputPerSecond": 141.9
+    },
+    "POST /auth/login (bcrypt cost 12)": {
+      "n": 10,
+      "p50": 367.9,
+      "p95": 397.7,
+      "max": 397.7
+    }
+  },
+  "note": "Single run on the development machine (Linux container, 2 cores). Times include the sandbox providers but no real network calls; live providers add their own latency."
+}

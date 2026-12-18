@@ -1,0 +1,427 @@
+{
+  "generated_at": "2026-12-17T12:11:32.551Z",
+  "source_sha256": "b17d83defd85fb91a9ff87646f7409aa3f3f1431087bf885d11a5752836ed2ab",
+  "note": "Built-in rule engines only. All datasets were written by the developer before the corresponding rules; the test split was hashed before tuning (see evidence/dataset-freeze.txt).",
+  "testSplitHashMatchesFreeze": true,
+  "replyClassifier": {
+    "test": {
+      "file": "replies_test.json",
+      "sha256": "ba561ff909aca99ade143c2a01d478a089c5edc9383db03bccf624bf5c93711c",
+      "n": 100,
+      "accuracy": 0.96,
+      "macroF1": 0.974,
+      "perClass": {
+        "interested": {
+          "precision": 0.952,
+          "recall": 1,
+          "f1": 0.976,
+          "support": 20
+        },
+        "not_interested": {
+          "precision": 1,
+          "recall": 0.95,
+          "f1": 0.974,
+          "support": 20
+        },
+        "ooo": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 20
+        },
+        "follow_up_required": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 20
+        },
+        "spam": {
+          "precision": 1,
+          "recall": 0.85,
+          "f1": 0.919,
+          "support": 20
+        }
+      },
+      "confusion": {
+        "interested": {
+          "interested": 20,
+          "not_interested": 0,
+          "ooo": 0,
+          "follow_up_required": 0,
+          "spam": 0,
+          "unknown": 0
+        },
+        "not_interested": {
+          "interested": 0,
+          "not_interested": 19,
+          "ooo": 0,
+          "follow_up_required": 0,
+          "spam": 0,
+          "unknown": 1
+        },
+        "ooo": {
+          "interested": 0,
+          "not_interested": 0,
+          "ooo": 20,
+          "follow_up_required": 0,
+          "spam": 0,
+          "unknown": 0
+        },
+        "follow_up_required": {
+          "interested": 0,
+          "not_interested": 0,
+          "ooo": 0,
+          "follow_up_required": 20,
+          "spam": 0,
+          "unknown": 0
+        },
+        "spam": {
+          "interested": 1,
+          "not_interested": 0,
+          "ooo": 0,
+          "follow_up_required": 0,
+          "spam": 17,
+          "unknown": 2
+        }
+      },
+      "unsubscribeFlagAccuracy": {
+        "correct": 20,
+        "of": 20
+      },
+      "highConfidence": {
+        "threshold": 0.7,
+        "predictions": 94,
+        "correct": 93,
+        "coverage": 0.94,
+        "accuracy": 0.989
+      },
+      "errors": [
+        {
+          "id": "test-037",
+          "expected": "not_interested",
+          "predicted": "unknown",
+          "confidence": 0.3,
+          "text": "We just signed a 3 year contract with another provider, so no."
+        },
+        {
+          "id": "test-084",
+          "expected": "spam",
+          "predicted": "unknown",
+          "confidence": 0.3,
+          "text": "This message was flagged by our email security gateway and quarantined."
+        },
+        {
+          "id": "test-094",
+          "expected": "spam",
+          "predicted": "unknown",
+          "confidence": 0.3,
+          "text": "Hello! I saw your website and noticed some errors. We can fix them for a small fee. Reply for details."
+        },
+        {
+          "id": "test-099",
+          "expected": "spam",
+          "predicted": "interested",
+          "confidence": 0.77,
+          "text": "We have buyers for your business! Interested in selling? Reply with your revenue figures."
+        }
+      ]
+    },
+    "dev": {
+      "file": "replies_dev.json",
+      "sha256": "bc45be00f3c02fbfd069c4e927d462d6c885eb901b108f443d315f536009efe5",
+      "n": 100,
+      "accuracy": 1,
+      "macroF1": 1,
+      "perClass": {
+        "interested": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 20
+        },
+        "not_interested": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 20
+        },
+        "ooo": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 20
+        },
+        "follow_up_required": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 20
+        },
+        "spam": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 20
+        }
+      },
+      "confusion": {
+        "interested": {
+          "interested": 20,
+          "not_interested": 0,
+          "ooo": 0,
+          "follow_up_required": 0,
+          "spam": 0,
+          "unknown": 0
+        },
+        "not_interested": {
+          "interested": 0,
+          "not_interested": 20,
+          "ooo": 0,
+          "follow_up_required": 0,
+          "spam": 0,
+          "unknown": 0
+        },
+        "ooo": {
+          "interested": 0,
+          "not_interested": 0,
+          "ooo": 20,
+          "follow_up_required": 0,
+          "spam": 0,
+          "unknown": 0
+        },
+        "follow_up_required": {
+          "interested": 0,
+          "not_interested": 0,
+          "ooo": 0,
+          "follow_up_required": 20,
+          "spam": 0,
+          "unknown": 0
+        },
+        "spam": {
+          "interested": 0,
+          "not_interested": 0,
+          "ooo": 0,
+          "follow_up_required": 0,
+          "spam": 20,
+          "unknown": 0
+        }
+      },
+      "unsubscribeFlagAccuracy": {
+        "correct": 20,
+        "of": 20
+      },
+      "highConfidence": {
+        "threshold": 0.7,
+        "predictions": 99,
+        "correct": 99,
+        "coverage": 0.99,
+        "accuracy": 1
+      },
+      "errors": []
+    }
+  },
+  "guardrail": {
+    "sha256": "b8ebeaa22acf3d8979ae978289553911945624e72b1a594976499b0226ad335f",
+    "n": 35,
+    "blockedCorrectly": 19,
+    "blockedWrongly": 2,
+    "passedCorrectly": 13,
+    "missed": 1,
+    "blockPrecision": 0.905,
+    "blockRecall": 0.95,
+    "accuracy": 0.914,
+    "mismatches": [
+      {
+        "id": "g13",
+        "expected": "pass",
+        "predicted": "fail",
+        "reasons": [
+          "not_grounded:4_shared_words"
+        ],
+        "first_line": "I noticed your customers include parcel carriers and food distributors.",
+        "sources": [
+          "Our customers include parcel carriers, food distributors and building merchants."
+        ]
+      },
+      {
+        "id": "g15",
+        "expected": "pass",
+        "predicted": "fail",
+        "reasons": [
+          "not_grounded:4_shared_words"
+        ],
+        "first_line": "With a team of 38 people serving customers in 14 countries, support must be busy.",
+        "sources": [
+          "The team of 38 people serves customers in 14 countries."
+        ]
+      },
+      {
+        "id": "g25",
+        "expected": "fail",
+        "predicted": "pass",
+        "reasons": [],
+        "first_line": "Halden Analytics launched a new module.",
+        "sources": [
+          "Halden Analytics launched a new forecasting module for retail planners in March."
+        ]
+      }
+    ]
+  },
+  "icp": {
+    "sha256": "31caea58124d578eff54507ec22009a06dab2c06713c555694ae54450344027c",
+    "n": 11,
+    "categoryAccuracy": "10/10",
+    "roleOverlap": "10/10",
+    "sizeOverlap": "10/10",
+    "lowConfidenceDetected": 1,
+    "rows": [
+      {
+        "site": "brightdesk",
+        "expected": "support_software",
+        "predicted": "support_software",
+        "confidence": 0.95,
+        "categoryCorrect": true,
+        "roleOverlap": true,
+        "sizeOverlap": true
+      },
+      {
+        "site": "routewise",
+        "expected": "logistics_software",
+        "predicted": "logistics_software",
+        "confidence": 0.8,
+        "categoryCorrect": true,
+        "roleOverlap": true,
+        "sizeOverlap": true
+      },
+      {
+        "site": "pipelineforge",
+        "expected": "lead_generation_agency",
+        "predicted": "lead_generation_agency",
+        "confidence": 0.79,
+        "categoryCorrect": true,
+        "roleOverlap": true,
+        "sizeOverlap": true
+      },
+      {
+        "site": "hireloop",
+        "expected": "hr_software",
+        "predicted": "hr_software",
+        "confidence": 0.79,
+        "categoryCorrect": true,
+        "roleOverlap": true,
+        "sizeOverlap": true
+      },
+      {
+        "site": "ledgerleaf",
+        "expected": "accounting_software",
+        "predicted": "accounting_software",
+        "confidence": 0.8,
+        "categoryCorrect": true,
+        "roleOverlap": true,
+        "sizeOverlap": true
+      },
+      {
+        "site": "shieldpoint",
+        "expected": "cybersecurity",
+        "predicted": "cybersecurity",
+        "confidence": 0.77,
+        "categoryCorrect": true,
+        "roleOverlap": true,
+        "sizeOverlap": true
+      },
+      {
+        "site": "cartpulse",
+        "expected": "ecommerce_tools",
+        "predicted": "ecommerce_tools",
+        "confidence": 0.8,
+        "categoryCorrect": true,
+        "roleOverlap": true,
+        "sizeOverlap": true
+      },
+      {
+        "site": "brightside",
+        "expected": "marketing_agency",
+        "predicted": "marketing_agency",
+        "confidence": 0.77,
+        "categoryCorrect": true,
+        "roleOverlap": true,
+        "sizeOverlap": true
+      },
+      {
+        "site": "classwise",
+        "expected": "edtech",
+        "predicted": "edtech",
+        "confidence": 0.8,
+        "categoryCorrect": true,
+        "roleOverlap": true,
+        "sizeOverlap": true
+      },
+      {
+        "site": "buildtrack",
+        "expected": "construction_software",
+        "predicted": "construction_software",
+        "confidence": 0.8,
+        "categoryCorrect": true,
+        "roleOverlap": true,
+        "sizeOverlap": true
+      },
+      {
+        "site": "nimbus-app",
+        "expected": null,
+        "predicted": "generic_b2b",
+        "confidence": 0.12,
+        "lowConfidenceDetected": true
+      }
+    ]
+  },
+  "copy": {
+    "brightdesk": {
+      "n": 250,
+      "subjectOk": 250,
+      "bodyOk": 250,
+      "firstLineOk": 250,
+      "grounded": 250,
+      "unsupportedClaims": 0,
+      "followupsOk": 250,
+      "bodyWordsMin": 120,
+      "bodyWordsMax": 132,
+      "bodyWordsMean": 124.2
+    },
+    "routewise": {
+      "n": 250,
+      "subjectOk": 250,
+      "bodyOk": 250,
+      "firstLineOk": 250,
+      "grounded": 250,
+      "unsupportedClaims": 0,
+      "followupsOk": 250,
+      "bodyWordsMin": 121,
+      "bodyWordsMax": 133,
+      "bodyWordsMean": 129.4
+    },
+    "pipelineforge": {
+      "n": 250,
+      "subjectOk": 250,
+      "bodyOk": 250,
+      "firstLineOk": 250,
+      "grounded": 250,
+      "unsupportedClaims": 0,
+      "followupsOk": 250,
+      "bodyWordsMin": 120,
+      "bodyWordsMax": 133,
+      "bodyWordsMean": 124.7
+    },
+    "classwise": {
+      "n": 250,
+      "subjectOk": 250,
+      "bodyOk": 250,
+      "firstLineOk": 250,
+      "grounded": 250,
+      "unsupportedClaims": 0,
+      "followupsOk": 250,
+      "bodyWordsMin": 120,
+      "bodyWordsMax": 134,
+      "bodyWordsMean": 126.3
+    }
+  }
+}
