@@ -1,0 +1,12 @@
+PROSPECT
+Name: {{first_name}} {{last_name}}
+Title: {{title}}
+Company: {{company}}
+Industry: {{industry}}
+Location: {{location}}
+
+PROSPECT SOURCE (facts you may reference):
+{{snippets}}
+
+SELLER SOURCE (facts about the seller you may use as social proof):
+{{seller_facts}}

@@ -1,0 +1,7 @@
+Target region chosen by the operator: {{region}}
+
+WEBSITE ({{url}})
+Title: {{title}}
+Description: {{description}}
+Text:
+{{text}}

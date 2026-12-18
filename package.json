@@ -1,0 +1,39 @@
+{
+  "name": "ai-outbound-orchestrator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Outbound Orchestrator (AI-OBO): website to ICP to verified leads to personalised campaigns to classified replies.",
+  "author": "Umair Fareed",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "demo": "node scripts/seed-demo.js",
+    "reset-demo": "node scripts/seed-demo.js --reset",
+    "build": "cd client && npm install && npm run build",
+    "test": "node --test --test-concurrency=2 tests/unit/*.test.js tests/api/*.test.js tests/e2e/*.test.js",
+    "evaluate": "node scripts/evaluate.js",
+    "measure": "node scripts/measure.js",
+    "backup": "node scripts/backup.js",
+    "restore": "node scripts/restore.js",
+    "checksum": "node scripts/checksum.js",
+    "backup-drill": "node scripts/backup-drill.js",
+    "test-evidence": "node scripts/test-evidence.js --runs 5"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "bcryptjs": "^3.0.3",
+    "domutils": "^4.1.2",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "htmlparser2": "^12.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1"
+  }
+}
