@@ -34,7 +34,7 @@ export default function NewCampaign() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const [form, setForm] = useState({ website_input: '', name: '', region: 'United Kingdom', max_leads: 100, lead_source: 'apollo', cadence: '3, 4, 7', days_to_send: 10 });
+  const [form, setForm] = useState({ website_input: '', name: '', region: 'United Kingdom', max_leads: 100, auto_start: true, cadence: '3, 4, 7', days_to_send: 10 });
   const [schedule, setSchedule] = useState({ timezone: 'Europe/London', days: [1, 2, 3, 4, 5], from: '09:00', to: '17:00' });
   const [campaign, setCampaign] = useState(null);
   const [icp, setIcp] = useState(null);
@@ -53,7 +53,7 @@ export default function NewCampaign() {
       const c = r.data.campaign;
       if (c.status !== 'draft') { navigate(`/campaigns/${c.campaign_id}`, { replace: true }); return; }
       setCampaign(c);
-      setForm({ website_input: c.website_input, name: c.name, region: c.region, max_leads: c.max_leads, lead_source: c.lead_source, cadence: c.cadence_config.gaps.join(', '), days_to_send: c.days_to_send });
+      setForm({ website_input: c.website_input, name: c.name, region: c.region, max_leads: c.max_leads, auto_start: c.auto_start, cadence: c.cadence_config.gaps.join(', '), days_to_send: c.days_to_send });
       setSchedule(c.schedule);
       if (c.icp_definition) { setIcp(toForm(c.icp_definition, c.region)); setAnalysis({ confidence: c.icp_confidence, source: c.icp_source }); }
     }).catch((e) => setError(errorMessage(e)));
@@ -121,7 +121,7 @@ export default function NewCampaign() {
     if (t) { setIcp(toForm({ ...t.icp, target_geographies: [form.region] }, form.region)); setAnalysis({ confidence: null, source: 'template' }); }
   };
 
-  const providerLine = useMemo(() => providers.filter((p) => ['apollo', 'ampleleads', 'millionverifier', 'instantly', 'llm'].includes(p.provider)), [providers]);
+  const providerLine = useMemo(() => providers.filter((p) => ['research', 'instantly', 'llm'].includes(p.provider)), [providers]);
 
   return (
     <>
@@ -147,16 +147,19 @@ export default function NewCampaign() {
             </div>
             <div className="row">
               <label className="field"><span>Max leads</span><input type="number" min="1" max="10000" step="1" value={form.max_leads} onChange={set('max_leads')} /><span className="help">Whole number from 1 to 10,000.</span></label>
-              <label className="field"><span>Lead source</span>
-                <select value={form.lead_source} onChange={set('lead_source')}>
-                  <option value="apollo">Apollo</option><option value="ampleleads">AmpleLeads</option><option value="both">Both (half each)</option>
-                </select>
-              </label>
+              <div className="field"><span className="field-label">Lead source</span>
+                <div className="static-field">Claude research</div>
+                <span className="help">Claude searches the web and free public sources for this many leads.</span>
+              </div>
             </div>
             <div className="row">
               <label className="field"><span>Sending cadence</span><input type="text" value={form.cadence} onChange={set('cadence')} aria-invalid={!cadenceOk(form.cadence)} /><span className="help">{cadenceOk(form.cadence) ? 'Days between follow-ups (2 to 4 numbers).' : 'Enter 2 to 4 comma-separated numbers from 1 to 30, e.g. 3, 4, 7.'}</span></label>
               <label className="field"><span>Days to send</span><input type="number" min="1" max="90" value={form.days_to_send} onChange={set('days_to_send')} /><span className="help">Used to work out how many inboxes are needed.</span></label>
             </div>
+            <label className="check" style={{ display: 'flex', marginBottom: 10 }}>
+              <input type="checkbox" checked={form.auto_start} onChange={(e) => setForm({ ...form, auto_start: e.target.checked })} />
+              Start sending automatically when the emails are written
+            </label>
             <details>
               <summary>Sending window ({schedule.timezone}, {schedule.from}–{schedule.to})</summary>
               <ScheduleFields schedule={schedule} onChange={setSchedule} />
@@ -201,7 +204,7 @@ export default function NewCampaign() {
               <label className="field"><span>Messaging angle</span><textarea value={icp.messaging_angle} onChange={(e) => setIcp({ ...icp, messaging_angle: e.target.value })} maxLength={400} /></label>
               <div className="btn-row">
                 <button type="button" className="btn" disabled={!icpValid || !formValid || busy} onClick={launch}>{busy === 'launch' ? 'Launching…' : 'Launch Campaign'}</button>
-                <span className="muted small">Launching finds leads, verifies them and writes the emails. Nothing is sent until you approve the copy.</span>
+                <span className="muted small">{form.auto_start ? 'Launching finds the leads, checks their emails, writes the emails and starts sending. Only emails that pass the grounding check are sent; you can pause at any time.' : 'Launching finds the leads, checks their emails and writes the emails. Nothing is sent until you approve the copy.'}</span>
               </div>
             </div>
           )}
@@ -221,7 +224,7 @@ export default function NewCampaign() {
           </div>
           <div className="card">
             <h3>Import your own leads (optional)</h3>
-            <p className="small muted">CSV with at least <span className="mono">first_name</span> and <span className="mono">email</span> columns. Imported leads count towards Max leads and are verified like the others.</p>
+            <p className="small muted">CSV with at least <span className="mono">first_name</span> and <span className="mono">email</span> columns. Imported leads count towards Max leads and are checked like the others.</p>
             <input type="file" accept=".csv,text/csv" disabled={!formValid || busy} onChange={(e) => importCsv(e.target.files[0])} aria-label="Lead CSV file" />
             {busy === 'import' && <Loading text="Importing…" />}
             {importResult && <Banner level={importResult.errorCount ? 'warning' : 'ok'}>Imported {importResult.inserted} lead(s). {importResult.skippedSuppressed ? `${importResult.skippedSuppressed} on the suppression list skipped. ` : ''}{importResult.errorCount ? `${importResult.errorCount} row(s) rejected, e.g. row ${importResult.errors[0].row}: ${importResult.errors[0].error}.` : ''}</Banner>}
@@ -229,8 +232,8 @@ export default function NewCampaign() {
           <div className="card small muted">
             <h3 style={{ color: 'var(--ink)' }}>What happens next</h3>
             <ol style={{ margin: 0, paddingLeft: 18 }}>
-              <li>Leads are found in Apollo / AmpleLeads.</li><li>Emails are verified; only valid ones are kept.</li><li>A personal email sequence is written for each lead.</li>
-              <li>You review and approve the copy.</li><li>Inboxes are allocated and sending starts.</li><li>Replies are classified and interested ones are sent to you.</li>
+              <li>Claude research finds the leads on the web.</li><li>Emails are checked for free (format and mail server); only valid ones are kept.</li><li>A personal email sequence is written for each lead.</li>
+              <li>{form.auto_start ? 'Emails that pass the grounding check are approved automatically.' : 'You review and approve the copy.'}</li><li>Inboxes are allocated and sending starts.</li><li>Replies are classified and interested ones are sent to you.</li>
             </ol>
             <p style={{ marginTop: 8 }}><Link to="/campaigns">Back to campaigns</Link></p>
           </div>

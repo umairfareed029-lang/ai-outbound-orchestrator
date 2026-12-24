@@ -115,6 +115,11 @@ exports.connect = async (req, res) => {
   if (name === 'llm' && cfg.kind) v.oneOf(cfg.kind, 'LLM type', ['openai', 'anthropic', 'openai_compatible']);
   if (cfg.baseUrl) cfg.baseUrl = v.url(cfg.baseUrl, 'Base URL').replace(/\/$/, '');
   if (cfg.model !== undefined) cfg.model = v.str(cfg.model, 'Model', { required: true, max: 100 });
+  if (name === 'research') {
+    if (cfg.leadsPerBatch !== undefined) cfg.leadsPerBatch = v.int(cfg.leadsPerBatch, 'Leads per batch', { min: 1, max: 25 });
+    if (cfg.searchesPerBatch !== undefined) cfg.searchesPerBatch = v.int(cfg.searchesPerBatch, 'Web searches per batch', { min: 1, max: 20 });
+    if (cfg.fetchesPerBatch !== undefined) cfg.fetchesPerBatch = v.int(cfg.fetchesPerBatch, 'Page fetches per batch', { min: 0, max: 30 });
+  }
   if (name === 'smtp') {
     if (cfg.port !== undefined) cfg.port = v.int(cfg.port, 'SMTP port', { min: 1, max: 65535 });
     if (cfg.from) cfg.from = v.str(cfg.from, 'From address', { max: 254 });
@@ -185,7 +190,7 @@ const EDITABLE = {
   public_url: (x) => (x ? v.url(x, 'Public URL').replace(/\/$/, '') : ''),
   sandbox_auto_advance_seconds: (x) => v.int(x, 'Auto-advance', { min: 0, max: 3600 }),
   sandbox_failures: (x) => {
-    const allowed = ['scrape_fail', 'apollo_down', 'apollo_rate_limit', 'ampleleads_never_ready', 'verify_high_risky', 'instantly_fail_once', 'bounce_spike', 'linkedin_throttle'];
+    const allowed = ['scrape_fail', 'research_rate_limit', 'research_down', 'research_exhausted', 'verify_high_risky', 'instantly_fail_once', 'bounce_spike', 'linkedin_throttle'];
     if (!x || typeof x !== 'object') throw badRequest('Invalid failure settings.');
     const out = {};
     for (const [k, val] of Object.entries(x)) {

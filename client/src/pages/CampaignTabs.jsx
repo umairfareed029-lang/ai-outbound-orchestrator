@@ -14,7 +14,7 @@ export function LeadTable({ data, showCampaign }) {
         <tr key={l.lead_id}>
           <td><Link to={`/leads/${l.lead_id}`}>{l.first_name} {l.last_name}</Link><div className="muted small">{l.title}</div></td>
           <td>{l.company_name}<div className="muted small">{[l.city, l.country].filter(Boolean).join(', ')} {l.company_size_bucket && `· ${l.company_size_bucket}`}</div></td>
-          <td className="small">{l.email || <span className="muted">no email</span>}<div className="muted small">{l.source}</div></td>
+          <td className="small">{l.email || <span className="muted">no email</span>}<div className="muted small">{l.source === 'research' ? 'Claude research' : 'CSV import'}</div></td>
           <td><Chip value={l.verification_status || 'unverified'} kind={l.verification_status ? undefined : ''} label={l.verification_status ? undefined : 'Unverified'} /></td>
           <td><Chip value={l.status} /></td>
           <td><Chip value={l.reply_label} /></td>
@@ -64,7 +64,7 @@ function highlight(text, phrase) {
   return <>{text.slice(0, m.index)}<mark className="grounded-mark" title="Copied from the source fact">{m[0]}</mark>{text.slice(m.index + m[0].length)}</>;
 }
 
-const STAGE_NAMES = { scrape: 'Website scrape', icp: 'ICP inference', fetch: 'Fetch leads', verify: 'Verify emails', copy: 'Write copy', launch: 'Launch in Instantly' };
+const STAGE_NAMES = { scrape: 'Website scrape', icp: 'ICP inference', fetch: 'Find leads (Claude research)', verify: 'Check emails', copy: 'Write copy', launch: 'Launch in Instantly' };
 function summarize(obj, prefix = '') {
   if (!obj || typeof obj !== 'object') return [];
   return Object.entries(obj).flatMap(([k, v]) => {
@@ -177,6 +177,11 @@ export function ScheduleTab({ campaign, onChange }) {
         <ScheduleFields schedule={schedule} onChange={setSchedule} disabled={!editable} />
         <label className="field"><span>Days to send</span><input type="number" min="1" max="90" value={days} disabled={!editable} onChange={(e) => setDays(e.target.value)} /></label>
         <p className="small muted">Cadence: first email, then follow-ups after {campaign.cadence_config.gaps.join(', ')} days.</p>
+        <label className="check" style={{ display: 'flex', marginBottom: 10 }}>
+          <input type="checkbox" checked={Boolean(campaign.auto_start)} disabled={busy || !['setup', 'analyzed', 'sourcing', 'verifying', 'writing'].includes(campaign.stage)}
+            onChange={(e) => run(() => api.patch(`/campaigns/${campaign.campaign_id}`, { auto_start: e.target.checked }), e.target.checked ? 'Sending will start automatically.' : 'Sending will wait for your approval.').then(onChange)} />
+          Start sending automatically when the emails are written
+        </label>
         {editable && <button type="button" className="btn" disabled={busy || !schedule.days.length} onClick={() => run(() => api.patch(`/campaigns/${campaign.campaign_id}`, { schedule, days_to_send: Number(days) }), 'Schedule saved.').then(() => { onChange(); plan.reload(); })}>Save schedule</button>}
       </div>
       <div className="card">

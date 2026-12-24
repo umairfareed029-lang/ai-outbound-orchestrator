@@ -1,5 +1,5 @@
 'use strict';
-// End-to-end run in sandbox mode: website -> ICP -> leads (Apollo + AmpleLeads) -> verification ->
+// End-to-end run in sandbox mode: website -> ICP -> leads (Claude research) -> free email checks ->
 // copy -> approval -> inbox allocation -> sending over simulated days -> replies -> completion.
 const { setupEnv, startApp, client, bootstrap, campaignBody } = require('../helpers');
 setupEnv('e2e-pipeline');
@@ -14,18 +14,27 @@ test.before(async () => {
 });
 test.after(async () => { await ctx.close(); });
 
-test('E01 full pipeline from website to review with both lead sources', async () => {
-  const c = await call('POST', '/campaigns', { token: tok.owner, body: campaignBody(ctx.base, 'brightdesk', { max_leads: 120, lead_source: 'both', cadence: '2, 3', days_to_send: 3 }) });
+test('E01 full pipeline from website to review with leads from Claude research', async () => {
+  const c = await call('POST', '/campaigns', { token: tok.owner, body: campaignBody(ctx.base, 'brightdesk', { max_leads: 120, cadence: '2, 3', days_to_send: 3 }) });
   id = c.body.campaign.campaign_id;
   await call('POST', `/campaigns/${id}/analyze`, { token: tok.owner });
   await call('POST', `/campaigns/${id}/launch`, { token: tok.owner });
   await ctx.jobs.drain({ until: async () => (await ctx.db.one('SELECT stage FROM campaigns WHERE campaign_id = $1', [id])).stage === 'review' });
-  const bySource = Object.fromEntries((await ctx.db.query('SELECT source, count(*)::int n FROM leads WHERE campaign_id = $1 GROUP BY 1', [id])).map((r) => [r.source, r.n]));
+  const leads = await ctx.db.query('SELECT source, email, email_confidence, search_link, research, verification_status, verification_result FROM leads WHERE campaign_id = $1', [id]);
   const fetchJob = await ctx.db.one(`SELECT * FROM jobs WHERE campaign_id = $1 AND stage = 'fetch'`, [id]);
-  // both sources deliver their half; a person found by both is stored once
-  assert.equal(bySource.apollo, 60);
-  assert.equal(bySource.ampleleads + fetchJob.result.ampleleads.skippedDuplicate, 60);
-  assert.match(fetchJob.external_job_id, /^sbx-run-/);
+  // the research stage asks for batches of 25 until the 120 leads are found, without duplicates
+  assert.equal(leads.length, 120);
+  assert.equal(new Set(leads.map((l) => l.email)).size, 120);
+  assert.ok(leads.every((l) => l.source === 'research' && l.email_confidence && l.search_link && l.research.length > 0));
+  // as in the live connector, at most 2 people per company (company = email domain)
+  const perDomain = {};
+  for (const l of leads) perDomain[l.email.split('@')[1]] = (perDomain[l.email.split('@')[1]] || 0) + 1;
+  assert.ok(Math.max(...Object.values(perDomain)) <= 2);
+  assert.deepEqual([fetchJob.result.found, fetchJob.result.batches], [120, 5]);
+  assert.equal(Number(await ctx.db.value(`SELECT count(*) FROM audit_logs WHERE campaign_id = $1 AND action = 'lead_research'`, [id])), 5);
+  // free email checks: guessed patterns are risky, addresses whose domain has no mail server are invalid
+  assert.ok(leads.filter((l) => l.email_confidence === 'guessed').every((l) => l.verification_status !== 'valid'));
+  assert.ok(leads.filter((l) => l.verification_status === 'valid').every((l) => ['ok_pattern', 'ok_published'].includes(l.verification_result)));
   const files = await ctx.db.query('SELECT kind FROM stored_files WHERE campaign_id = $1 ORDER BY created_at', [id]);
   assert.deepEqual(files.map((f) => f.kind), ['raw_leads', 'verified_leads']);
   const audit = Number(await ctx.db.value(`SELECT count(*) FROM audit_logs WHERE campaign_id = $1 AND action IN ('copywriting','guardrail')`, [id]));
@@ -45,8 +54,9 @@ test('E02 approval, allocation (2 aged inboxes first) and launch', async () => {
 });
 
 test('E03 simulated sending runs to completion without duplicates, within limits and on cadence', async () => {
-  // a single sandbox spam complaint would (correctly) pause the campaign under the 0.1% rule; this test is about completion
-  await call('PATCH', '/settings', { token: tok.admin, body: { complaint_pause_rate: 0.05 } });
+  // a single sandbox spam complaint, or a chance cluster of random bounces, would (correctly) pause the campaign;
+  // this test is about completion, so both limits are relaxed (the pause rules have their own tests, F-F to F-F3)
+  await call('PATCH', '/settings', { token: tok.admin, body: { complaint_pause_rate: 0.05, bounce_pause_rate: 0.2 } });
   for (let d = 0; d < 30; d++) {
     const res = await call('POST', '/sandbox/advance-day', { token: tok.owner, body: { days: 1 } });
     assert.equal(res.status, 200, res.text);

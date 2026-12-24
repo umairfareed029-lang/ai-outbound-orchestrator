@@ -1,6 +1,7 @@
 'use strict';
-// The outbound pipeline (SDD 1.2): scrape -> ICP -> fetch leads -> verify -> write copy -> human review
-// -> launch in Instantly -> send -> LinkedIn touch -> replies. Every stage is an idempotent job.
+// The outbound pipeline (SDD 1.2): scrape -> ICP -> find leads (Claude research) -> check emails -> write copy
+// -> automatic start (or human review) -> launch in Instantly -> send -> LinkedIn touch -> replies.
+// Every stage is an idempotent job.
 const { db } = require('../db');
 const jobs = require('./jobQueue');
 const providers = require('./providers');
@@ -14,6 +15,7 @@ const allocation = require('./allocation');
 const clock = require('./clock');
 const scraper = require('../connectors/scraper');
 const normalizeLead = require('../connectors/normalize').lead;
+const emailRules = require('../connectors/emailRules');
 const icpAgent = require('../agents/icpAgent');
 const copyAgent = require('../agents/copyAgent');
 const { AppError, badRequest, conflict } = require('../utils/errors');
@@ -102,7 +104,7 @@ async function analyze(campaignId) {
   return { campaign: updated, lowConfidence: low, templates: low ? icpAgent.templates(c.region) : undefined };
 }
 
-// ---------- Launch: fetch -> verify -> copy ----------
+// ---------- Launch: find leads -> check emails -> copy ----------
 
 async function launch(campaignId, actorId) {
   const c = await getCampaign(campaignId);
@@ -113,7 +115,7 @@ async function launch(campaignId, actorId) {
   const mode = (await providers.isLive('instantly')) ? 'live' : 'sandbox';
   if (mode === 'live') {
     const missing = [];
-    for (const name of requiredLiveProviders(c)) if (!(await providers.isLive(name))) missing.push(providers.CATALOG[name].label);
+    for (const name of requiredLiveProviders()) if (!(await providers.isLive(name))) missing.push(providers.CATALOG[name].label);
     if (missing.length) throw conflict(`Instantly is live, so this campaign would send real emails, but ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} still in sandbox mode. Connect ${missing.length > 1 ? 'them' : 'it'} on the Providers page first, or switch Instantly back to sandbox to test with fictional leads.`);
   }
   await db().query(
@@ -126,25 +128,32 @@ async function launch(campaignId, actorId) {
 }
 
 async function insertLeads(campaign, leads) {
-  const existing = await db().query('SELECT lower(email) AS e FROM leads WHERE campaign_id = $1 AND email IS NOT NULL', [campaign.campaign_id]);
-  const have = new Set(existing.map((r) => r.e));
+  const existing = await db().query(
+    'SELECT lower(email) AS e, lower(first_name) AS f, lower(last_name) AS l, lower(company_name) AS c FROM leads WHERE campaign_id = $1',
+    [campaign.campaign_id],
+  );
+  const have = new Set(existing.filter((r) => r.e).map((r) => r.e));
+  const personKey = (f, l, c) => `${String(f || '').toLowerCase()}|${String(l || '').toLowerCase()}|${String(c || '').toLowerCase()}`;
+  const people = new Set(existing.map((r) => personKey(r.f, r.l, r.c)));
   const suppressed = await compliance.suppressedSet(leads.map((l) => l.email));
   let inserted = 0; let skippedSuppressed = 0; let skippedDuplicate = 0; let noEmail = 0;
   for (const raw of leads) {
     const l = normalizeLead(raw);
     if (l.email && suppressed.has(compliance.hashOf(l.email))) { skippedSuppressed++; continue; }
-    if (l.email && have.has(l.email)) { skippedDuplicate++; continue; }
+    const pk = personKey(l.first_name, l.last_name, l.company_name);
+    if ((l.email && have.has(l.email)) || (l.company_name && people.has(pk))) { skippedDuplicate++; continue; }
     if (!l.email) noEmail++;
     await db().query(
       `INSERT INTO leads(campaign_id, first_name, last_name, title, company_name, company_website, company_linkedin, person_linkedin, email,
-         city, country, industry, company_size_bucket, source, external_id, search_link, research, verification_status, verification_result)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18,$19)
+         city, country, industry, company_size_bucket, source, external_id, search_link, research, verification_status, verification_result, email_confidence)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18,$19,$20)
        ON CONFLICT DO NOTHING`,
       [campaign.campaign_id, l.first_name || 'Unknown', l.last_name, l.title, l.company_name, l.company_website, l.company_linkedin, l.person_linkedin, l.email,
         l.city, l.country, l.industry, l.company_size_bucket, l.source, l.external_id, l.search_link, JSON.stringify(l.research || []),
-        l.email ? null : 'invalid', l.email ? null : 'no_email'],
+        l.email ? null : 'invalid', l.email ? null : 'no_email', l.email_confidence],
     );
     if (l.email) have.add(l.email);
+    people.add(pk);
     inserted++;
   }
   return { inserted, skippedSuppressed, skippedDuplicate, noEmail };
@@ -158,122 +167,104 @@ async function snapshot(campaignId, kind, where = '') {
 const sandboxSeed = (c) => `${c.campaign_id}`;
 
 // A campaign is either wholly simulated or wholly live: it is live when Instantly was connected at launch, and then
-// every provider it calls must be live; a sandbox campaign uses only sandbox providers. Fictional leads therefore
-// never reach a real verification or sending account, and real leads are never sent from a simulation (DEF-17).
+// Claude research must be live too; a sandbox campaign uses only sandbox providers. Fictional leads therefore never
+// reach a real sending account, and real people are never contacted from a simulation (DEF-17).
 async function dataConnector(c, name) {
   return providers.connectorFor(name, c.provider_mode);
 }
 
-// Providers a live campaign needs before launch, by lead source.
-function requiredLiveProviders(c) {
-  const need = ['millionverifier'];
-  if (c.lead_source !== 'ampleleads') need.push('apollo');
-  if (c.lead_source !== 'apollo') need.push('ampleleads');
-  return need;
+// Providers a live campaign needs before launch (email checks are free and need no provider).
+function requiredLiveProviders() {
+  return ['research'];
 }
 
+// Company domains already in the campaign, so Claude research looks for new companies.
+async function knownDomains(campaignId) {
+  const rows = await db().query('SELECT DISTINCT company_website FROM leads WHERE campaign_id = $1 AND company_website IS NOT NULL LIMIT 1000', [campaignId]);
+  return rows.map((r) => emailRules.domainOf(r.company_website)).filter(Boolean);
+}
+
+async function stopResearch(c, p, kind, detail) {
+  p.stopped = kind;
+  const title = kind === 'exhausted' ? 'Claude research found fewer leads than requested' : 'Claude research kept failing';
+  const body = `${p.found} of ${p.target} leads found${detail ? ` (${detail})` : ''}. The campaign continues with the leads found so far.`;
+  await audit.log({ campaignId: c.campaign_id, entityType: 'campaign', entityId: c.campaign_id, action: kind === 'exhausted' ? 'research_exhausted' : 'research_partial', prompt: `Find ${p.target} leads`, response: body });
+  await notifier.notify({ level: 'warning', kind: kind === 'exhausted' ? 'research_exhausted' : 'research_failing', campaignId: c.campaign_id, link: `/campaigns/${c.campaign_id}/jobs`, title, body, dedupeKey: `research_${kind}:${c.campaign_id}` });
+}
+
+// Find leads: Claude research is asked for a batch of people at a time until max_leads is reached.
+// Error case B: a failing batch is retried with backoff; after 3 failed batches in a row the campaign continues
+// with the leads found so far, or pauses if none were found. Error case C: when 3 batches in a row find nobody new,
+// research stops and the campaign continues with a partial list.
 jobs.register('fetch', async (job) => {
   const c = await getCampaign(job.campaign_id);
   const p = job.payload;
-  const icp = c.icp_definition;
-  const have = Number(await db().value('SELECT count(*) FROM leads WHERE campaign_id = $1', [c.campaign_id]));
-  const target = Math.max(0, c.max_leads - (p.counted === undefined ? have : p.counted));
-  if (p.counted === undefined) p.counted = have; // leads imported from CSV before launch count towards max_leads
-  if (!p.plan) {
-    const apolloShare = c.lead_source === 'apollo' ? target : c.lead_source === 'both' ? Math.ceil(target / 2) : 0;
-    p.plan = { apollo: apolloShare, ampleleads: target - apolloShare };
-    p.done = { apollo: 0, ampleleads: 0 };
-    p.apolloFailures = 0;
+  const s = await settings.all();
+  if (p.counted === undefined) {
+    // leads imported from CSV before launch count towards max_leads
+    p.counted = Number(await db().value('SELECT count(*) FROM leads WHERE campaign_id = $1', [c.campaign_id]));
+    p.target = Math.max(0, c.max_leads - p.counted);
+    Object.assign(p, { found: 0, offset: 0, batches: 0, empty: 0, failures: 0, failedAttempts: 0, searches: 0, dropped: {} });
   }
-  const searchLink = (await providers.connector('apollo')).searchLink(icp, c.region); // builds a URL only, no data
-  if (!c.search_link) await db().query('UPDATE campaigns SET search_link = $2 WHERE campaign_id = $1', [c.campaign_id, searchLink]);
-
-  // Apollo part (error case B: backoff, then switch to AmpleLeads after repeated failures)
-  if (p.plan.apollo > p.done.apollo) {
+  // retry_count is 0 on the first run and after the operator presses Retry: count failures afresh
+  if (!job.retry_count) p.failures = 0;
+  if (p.found < p.target && !p.stopped) {
+    const research = await dataConnector(c, 'research');
+    const want = Math.min(research.batchSize || 10, p.target - p.found);
+    let out = null;
     try {
-      const apollo = await dataConnector(c, 'apollo');
-      const leads = await apollo.search({ icp, region: c.region, maxLeads: p.plan.apollo - p.done.apollo, seed: sandboxSeed(c) });
-      const r = await insertLeads(c, leads);
-      p.done.apollo = p.plan.apollo;
-      p.stats = { ...(p.stats || {}), apollo: r };
-      p.apolloFailures = 0;
+      out = await research.findLeads({ icp: c.icp_definition, region: c.region, count: want, exclude: await knownDomains(c.campaign_id), offset: p.offset, seed: sandboxSeed(c) });
+      p.failures = 0;
+      // only failures in a row count: a long run with an occasional rate limit must not use up the job's retries
+      if (job.retry_count) { await db().query('UPDATE jobs SET retry_count = 0 WHERE job_id = $1', [job.job_id]); job.retry_count = 0; }
     } catch (e) {
-      p.apolloFailures = (p.apolloFailures || 0) + 1;
-      if (!e.retryable || p.apolloFailures < 3) throw e;
-      p.plan.ampleleads += p.plan.apollo - p.done.apollo;
-      p.plan.apollo = p.done.apollo;
-      p.switchedToAmpleleads = true;
-      await audit.log({ campaignId: c.campaign_id, entityType: 'campaign', entityId: c.campaign_id, action: 'provider_fallback', prompt: `Apollo failed ${p.apolloFailures} times: ${e.message}`, response: 'Switched the remaining leads to AmpleLeads.' });
-      await notifier.notify({ level: 'warning', kind: 'provider_fallback', campaignId: c.campaign_id, link: `/campaigns/${c.campaign_id}/jobs`, title: 'Apollo is failing, switched to AmpleLeads', body: e.message, dedupeKey: `fallback:${job.job_id}` });
+      p.failures += 1;
+      p.failedAttempts = (p.failedAttempts || 0) + 1;
+      if (e.retryable !== false && p.failures < s.research_max_failed_batches) throw e; // retried with backoff
+      if (!p.found) throw Object.assign(new Error(`${e.message} (no leads found after ${p.failures} attempts)`), { retryable: false });
+      await stopResearch(c, p, 'failing', e.message);
     }
+    if (out) {
+      p.batches += 1;
+      p.searches += out.searches || 0;
+      p.offset += out.leads.length;
+      for (const [k, n] of Object.entries(out.dropped || {})) p.dropped[k] = (p.dropped[k] || 0) + n;
+      const r = await insertLeads(c, out.leads.slice(0, p.target - p.found));
+      p.found += r.inserted;
+      p.empty = r.inserted ? 0 : p.empty + 1;
+      await audit.log({ campaignId: c.campaign_id, entityType: 'campaign', entityId: c.campaign_id, action: 'lead_research', prompt: out.prompt, response: `Batch ${p.batches}: ${out.leads.length} people with evidence, ${r.inserted} new, ${r.skippedDuplicate} duplicates, ${r.skippedSuppressed} suppressed; ${out.searches || 0} web searches${out.badOutput ? '; answer was not valid JSON' : ''}.`, model: out.model });
+      if (p.found < p.target && p.empty >= s.research_max_empty_batches) await stopResearch(c, p, 'exhausted', `${p.empty} searches in a row found nobody new`);
+    }
+    if (p.found < p.target && !p.stopped) return { again: true };
   }
-
-  // AmpleLeads part (asynchronous: start a run, poll, then download; error case C after 48 hours)
-  if (p.plan.ampleleads > p.done.ampleleads) {
-    const amp = await dataConnector(c, 'ampleleads');
-    const s = await settings.all();
-    if (!p.runId) {
-      const run = await amp.start({ searchLink, count: p.plan.ampleleads, name: `AI-OBO ${c.name}`.slice(0, 60) });
-      p.runId = run.runId;
-      p.runStartedAt = Date.now();
-      p.polls = 0;
-      job.external_job_id = run.runId;
-      return { again: true, delayMs: amp.sandbox ? 1000 : s.ampleleads_poll_minutes * 60000 };
-    }
-    const st = await amp.status(p.runId);
-    p.polls += 1;
-    // in sandbox each poll stands for 12 hours, so the 48 hour timeout is reached after 4 polls
-    const elapsedHours = amp.sandbox ? p.polls * 12 : (Date.now() - p.runStartedAt) / 3600000;
-    if (st.status === 'completed') {
-      const leads = await amp.results(p.runId, searchLink, p.plan.ampleleads - p.done.ampleleads, { icp, region: c.region, seed: sandboxSeed(c) });
-      const r = await insertLeads(c, leads);
-      p.done.ampleleads = p.plan.ampleleads;
-      p.stats = { ...(p.stats || {}), ampleleads: r };
-    } else if (st.status === 'failed' || elapsedHours >= s.ampleleads_timeout_hours) {
-      const missing = p.plan.ampleleads - p.done.ampleleads;
-      let partial = { inserted: 0 };
-      try {
-        const apollo = await dataConnector(c, 'apollo');
-        partial = await insertLeads(c, await apollo.search({ icp, region: c.region, maxLeads: missing, seed: `${sandboxSeed(c)}:partial` }));
-      } catch (e) {
-        partial.error = e.message;
-      }
-      p.done.ampleleads = p.plan.ampleleads;
-      p.stats = { ...(p.stats || {}), ampleleadsTimeout: { elapsedHours, partialFromApollo: partial } };
-      await audit.log({ campaignId: c.campaign_id, entityType: 'campaign', entityId: c.campaign_id, action: 'ampleleads_timeout', prompt: `Run ${p.runId} not ready after ${Math.round(elapsedHours)} hours (status ${st.status})`, response: `Continued with a partial list from Apollo: ${partial.inserted} leads.` });
-      await notifier.notify({ level: 'warning', kind: 'ampleleads_timeout', campaignId: c.campaign_id, link: `/campaigns/${c.campaign_id}`, title: 'AmpleLeads run did not finish in time', body: `The campaign continues with a partial list (${partial.inserted} leads from Apollo).`, dedupeKey: `amp_timeout:${p.runId}` });
-    } else {
-      return { again: true, delayMs: amp.sandbox ? 1000 : s.ampleleads_poll_minutes * 60000 };
-    }
-  }
-
   const total = Number(await db().value('SELECT count(*) FROM leads WHERE campaign_id = $1', [c.campaign_id]));
+  if (!total) throw Object.assign(new Error('Claude research found no leads that match the ICP. Widen the ICP (more roles, industries or company sizes) and retry.'), { retryable: false });
   await db().query(`UPDATE campaigns SET lead_count = $2, stage = 'verifying', updated_at = now() WHERE campaign_id = $1`, [c.campaign_id, total]);
   await snapshot(c.campaign_id, 'raw_leads');
   return {
-    result: { leads: total, ...p.stats, switchedToAmpleleads: Boolean(p.switchedToAmpleleads) },
+    result: { leads: total, found: p.found, target: p.target, batches: p.batches, searches: p.searches, failedAttempts: p.failedAttempts || 0, dropped: p.dropped, stopped: p.stopped || null },
     onDone: () => jobs.enqueue({ campaignId: c.campaign_id, stage: 'verify', key: `${c.campaign_id}:verify` }),
   };
 });
 
 jobs.register('fetch:failed', async (job, err) => {
-  await pauseCampaign(job.campaign_id, `Lead sourcing failed: ${err.message}. Fix the provider and retry the job.`, null, true);
+  await pauseCampaign(job.campaign_id, `Lead research failed: ${err.message}. Fix the cause (for example the Claude research key) and retry the job.`, null, true);
 });
 
-// ---------- Verify (error case D: more than 30% risky -> re-verify once, then pause) ----------
+// ---------- Check emails for free (error case D: more than 30% risky -> check again once, then pause) ----------
 
 const BATCH_VERIFY = 50;
 
 jobs.register('verify', async (job) => {
   const c = await getCampaign(job.campaign_id);
   const p = job.payload;
-  const verifier = await dataConnector(c, 'millionverifier');
+  const checker = providers.emailChecker(c.provider_mode);
   const pending = await db().query(
-    `SELECT lead_id, email FROM leads WHERE campaign_id = $1 AND email IS NOT NULL AND verification_status IS NULL ORDER BY added_at LIMIT ${BATCH_VERIFY}`,
+    `SELECT lead_id, email, email_confidence FROM leads WHERE campaign_id = $1 AND email IS NOT NULL AND verification_status IS NULL ORDER BY added_at LIMIT ${BATCH_VERIFY}`,
     [c.campaign_id],
   );
   for (const l of pending) {
-    const r = await verifier.verify(l.email);
+    const r = await checker.verify(l.email, { confidence: l.email_confidence });
     await db().query(`UPDATE leads SET verification_status = $2, verification_result = $3, verified_at = now() WHERE lead_id = $1`, [l.lead_id, r.status, r.result]);
   }
   if (pending.length === BATCH_VERIFY) return { again: true };
@@ -290,15 +281,13 @@ jobs.register('verify', async (job) => {
     p.reverified = true;
     p.firstRiskyRate = riskyRate;
     await db().query(`UPDATE leads SET verification_status = NULL WHERE campaign_id = $1 AND verification_status = 'risky'`, [c.campaign_id]);
-    await audit.log({ campaignId: c.campaign_id, entityType: 'campaign', entityId: c.campaign_id, action: 'reverify', prompt: `Risky rate ${(riskyRate * 100).toFixed(1)}% > ${(s.risky_max_rate * 100).toFixed(0)}%`, response: `Re-verifying ${counts.risky} risky addresses once.` });
+    await audit.log({ campaignId: c.campaign_id, entityType: 'campaign', entityId: c.campaign_id, action: 'reverify', prompt: `Risky rate ${(riskyRate * 100).toFixed(1)}% > ${(s.risky_max_rate * 100).toFixed(0)}%`, response: `Checking ${counts.risky} risky addresses again once.` });
     return { again: true, delayMs: 500 };
   }
   await snapshot(c.campaign_id, 'verified_leads', `AND verification_status = 'valid'`);
+  await setStage(c.campaign_id, 'writing');
   if (riskyRate > s.risky_max_rate) {
-    await setStage(c.campaign_id, 'writing');
-    await pauseCampaign(c.campaign_id, `${(riskyRate * 100).toFixed(0)}% of addresses are risky or unknown (limit ${(s.risky_max_rate * 100).toFixed(0)}%), even after re-verification. Review the list before continuing; only valid addresses will be used.`, null, true);
-  } else {
-    await setStage(c.campaign_id, 'writing');
+    await pauseCampaign(c.campaign_id, `${(riskyRate * 100).toFixed(0)}% of addresses are risky (guessed, role or unchecked; limit ${(s.risky_max_rate * 100).toFixed(0)}%), even after a second check. Review the list before continuing; only valid addresses will be used.`, null, true);
   }
   return {
     result: { ...counts, riskyRate: Number(riskyRate.toFixed(3)), reverified: Boolean(p.reverified) },
@@ -306,7 +295,7 @@ jobs.register('verify', async (job) => {
   };
 });
 
-// ---------- Copy (batches of 25, then human review) ----------
+// ---------- Copy (batches of 25, then automatic start or human review) ----------
 
 const BATCH_COPY = 25;
 
@@ -334,14 +323,46 @@ jobs.register('copy', async (job) => {
   }
   if (leads.length === BATCH_COPY) return { again: true };
   const n = Number(await db().value('SELECT count(*) FROM email_sequences s JOIN leads l ON l.lead_id = s.lead_id WHERE l.campaign_id = $1', [c.campaign_id]));
+  const cur = await getCampaign(c.campaign_id);
+  // a re-run after a crash must not move a campaign that already started back to review
+  if (['launching', 'sending', 'completed'].includes(cur.stage)) return { result: { sequences: n, autoStarted: Boolean(c.auto_start) } };
   await setStage(c.campaign_id, 'review');
+  if (c.auto_start && (await autoStart(c.campaign_id))) return { result: { sequences: n, autoStarted: true } };
   await notifier.notify({ level: 'info', kind: 'review_ready', campaignId: c.campaign_id, link: `/campaigns/${c.campaign_id}/sequences`, title: `${n} email sequences are ready for review`, body: `Campaign "${c.name}". Approve the copy, then start sending.`, dedupeKey: `review_ready:${c.campaign_id}` });
-  return { result: { sequences: n } };
+  return { result: { sequences: n, autoStarted: false } };
 });
+
+// Automatic start: every sequence that passed the guardrail is approved and sending starts, with no click. It does
+// not start when the campaign was paused by a safety rule, when no email passed the guardrail, or when there are
+// not enough free inboxes; the campaign then waits in review and the owner is told why.
+async function autoStart(campaignId) {
+  const c = await getCampaign(campaignId);
+  const hold = async (why) => {
+    await audit.log({ campaignId, entityType: 'campaign', entityId: campaignId, action: 'auto_start_held', prompt: 'Automatic start', response: why });
+    await notifier.notify({ level: 'warning', kind: 'auto_start_held', campaignId, link: `/campaigns/${campaignId}/sequences`, title: `Campaign "${c.name}" did not start automatically`, body: why, dedupeKey: `auto_start_held:${campaignId}` });
+    return false;
+  };
+  if (c.status === 'paused') return hold(`It was paused: ${c.paused_reason} Review it, resume, then press Start sending.`);
+  const rows = await db().query(
+    `UPDATE email_sequences s SET approved = true, approved_by = NULL, approved_at = now(), updated_at = now()
+     FROM leads l WHERE l.lead_id = s.lead_id AND l.campaign_id = $1 AND s.grounded AND NOT s.approved RETURNING s.sequence_id`,
+    [campaignId],
+  );
+  const approved = Number(await db().value('SELECT count(*) FROM email_sequences s JOIN leads l ON l.lead_id = s.lead_id WHERE l.campaign_id = $1 AND s.approved', [campaignId]));
+  await audit.log({ campaignId, entityType: 'campaign', entityId: campaignId, action: 'copy_auto_approved', prompt: 'Automatic start: approve every sequence that passed the guardrail', response: `${rows.length} sequence(s) approved` });
+  if (!approved) return hold('No email passed the grounding check, so nothing was approved. Review the sequences and approve them by hand.');
+  try {
+    await startSending(campaignId, null, { auto: true });
+    return true;
+  } catch (e) {
+    if (e instanceof AppError) return hold(`${e.message} The ${approved} approved sequences are kept; press Start sending when ready.`);
+    throw e;
+  }
+}
 
 // ---------- Start sending: allocate inboxes, create the Instantly campaign, upload, activate ----------
 
-async function startSending(campaignId, actorId) {
+async function startSending(campaignId, actorId, { auto = false } = {}) {
   const c = await getCampaign(campaignId);
   if (!c) throw new AppError(404, 'not_found', 'Campaign not found.');
   if (c.stage !== 'review') throw conflict('Sending can start once the sequences are ready for review.');
@@ -356,7 +377,7 @@ async function startSending(campaignId, actorId) {
   await allocation.assign(c, approved, now);
   await setStage(campaignId, 'launching');
   await jobs.enqueue({ campaignId, stage: 'launch', key: `${campaignId}:launch` });
-  await audit.log({ campaignId, entityType: 'campaign', entityId: campaignId, action: 'start_sending', prompt: 'Operator started sending', response: `${approved} approved sequences`, actorId });
+  await audit.log({ campaignId, entityType: 'campaign', entityId: campaignId, action: auto ? 'auto_start' : 'start_sending', prompt: auto ? 'Started automatically after copywriting' : 'Operator started sending', response: `${approved} approved sequences`, actorId });
   return { campaign: await getCampaign(campaignId), plan: p };
 }
 

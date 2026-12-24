@@ -1,5 +1,5 @@
 'use strict';
-// Sandbox world: a deterministic generator of fictional prospects and companies.
+// Sandbox world: a deterministic generator of fictional prospects and companies, standing in for Claude research.
 // Every company uses the reserved ".example" domain and every person is invented, so the
 // full pipeline can be demonstrated and tested without contacting real people.
 const { rng } = require('../utils/rng');
@@ -75,7 +75,9 @@ const slugify = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/
 const SIZE_FOR = { '1-10': [3, 10], '11-50': [12, 50], '51-200': [55, 200], '201-1000': [210, 950], '1000+': [1100, 5000] };
 
 // Generates `count` fictional prospects for an ICP. `seed` makes the output reproducible.
-function generateLeads({ icp, region, count, seed, source = 'apollo', searchLink = null }) {
+// The output for a smaller count is always the start of the output for a larger one (same seed), so batches of a
+// campaign can be served as consecutive slices.
+function generateLeads({ icp, region, count, seed, source = 'research' }) {
   const r = rng(`${seed}:${source}`);
   const reg = REGIONS[region] || REGIONS['United Kingdom'];
   const names = NAMES[reg.pool];
@@ -115,6 +117,8 @@ function generateLeads({ icp, region, count, seed, source = 'apollo', searchLink
     }
     usedEmails.add(email);
     const title = r.pick(roles);
+    // how the address was found: published on a page, built from a pattern seen on the web, or guessed
+    const emailConfidence = r.weighted([['pattern', 70], ['published', 15], ['guessed', 15]]);
     leads.push({
       first_name: first,
       last_name: last,
@@ -124,13 +128,14 @@ function generateLeads({ icp, region, count, seed, source = 'apollo', searchLink
       company_linkedin: `https://linkedin.example/company/${company.domain.replace('.example', '')}`,
       person_linkedin: `https://linkedin.example/in/${slugify(`${first}-${last}`)}-${r.int(100, 999)}`,
       email,
+      email_confidence: emailConfidence,
       city: company.city,
       country: company.country,
       industry: company.industry,
       company_size_bucket: company.bucket,
       source,
       external_id: `sbx-${source}-${slugify(email)}`,
-      search_link: searchLink,
+      search_link: `https://${company.domain}/team`,
       research: company.facts.map((t, idx) => ({ text: t, source_url: `https://${company.domain}/${idx === 0 ? 'about' : 'news'}`, kind: 'website' })),
     });
   }

@@ -7,7 +7,7 @@ const DEFAULTS = {
   bounce_pause_rate: 0.05,           // pause a campaign above 5% bounces (engine doc, error case F)
   complaint_pause_rate: 0.001,       // pause above 0.1% spam complaints
   min_sample_sends: 20,              // rates are not judged on fewer sends than this
-  risky_max_rate: 0.30,              // more than 30% risky/unknown verifications triggers error case D
+  risky_max_rate: 0.30,              // more than 30% risky addresses triggers error case D
   unknown_alert_rate: 0.90,          // alert when more than 90% of replies cannot be classified
   linkedin_delay_hours: 3,           // LinkedIn connection request this long after the first email
   linkedin_daily_cap: 20,            // safe daily connection requests per campaign
@@ -17,8 +17,8 @@ const DEFAULTS = {
   inbox_buffer_rate: 0.20,           // +20% safety buffer on required inboxes
   retention_days: 90,                // raw lead CSVs and webhook payloads are purged after 90 days
   job_stuck_hours: 24,
-  ampleleads_timeout_hours: 48,
-  ampleleads_poll_minutes: 360,      // poll every 6 hours in live mode
+  research_max_empty_batches: 3,     // stop lead research after 3 batches in a row find nobody new
+  research_max_failed_batches: 3,    // after 3 failed batches in a row, continue with the leads found so far
   sender_name: 'Umair Fareed',
   sender_company: '',
   sandbox_clock: null,               // simulated date-time used by the sandbox sending engine

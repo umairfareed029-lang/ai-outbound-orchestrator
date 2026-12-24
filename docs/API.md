@@ -17,11 +17,11 @@ Roles: **Owner** (own campaigns) and **Admin** (everything). The webhook uses th
 | PATCH | /profile | User | Name, time zone, email alerts |
 | GET | /overview | User | Counts for the navigation badges |
 | GET | /campaigns | User | Campaign list (owners see their own) |
-| POST | /campaigns | User | Create a draft campaign from a website and parameters |
-| GET / PATCH / DELETE | /campaigns/:id | Owner of campaign / Admin | Read, edit (ICP and settings before launch), delete |
+| POST | /campaigns | User | Create a draft campaign from a website and parameters (`auto_start`, default true) |
+| GET / PATCH / DELETE | /campaigns/:id | Owner of campaign / Admin | Read, edit (ICP and settings before launch; `auto_start` until the copy is written), delete |
 | POST | /campaigns/:id/analyze | Owner / Admin | Scrape the website and infer the ICP |
 | GET | /icp-templates | User | Ready-made ICPs (manual fallback) |
-| POST | /campaigns/:id/launch | Owner / Admin | Start the pipeline: fetch, verify, write copy |
+| POST | /campaigns/:id/launch | Owner / Admin | Start the pipeline: Claude research, free email checks, copy, then automatic start or review |
 | GET | /campaigns/:id/sequences | Owner / Admin | Generated copy with grounding information |
 | PATCH | /sequences/:seqId | Owner / Admin | Edit copy (guardrail re-runs, warnings returned) |
 | POST | /campaigns/:id/sequences/approve | Owner / Admin | Approve / unapprove (ids, all grounded, all) |

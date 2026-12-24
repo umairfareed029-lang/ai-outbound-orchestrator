@@ -53,6 +53,6 @@ module.exports = {
   seedDemo: env.SEED_DEMO === '1',
   quiet: env.QUIET === '1',
   publicUrl: env.PUBLIC_URL || '',
-  appVersion: '1.0.0',
+  appVersion: '1.1.0',
   getSecrets,
 };

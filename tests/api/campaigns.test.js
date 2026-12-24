@@ -77,7 +77,7 @@ test('C05 owners cannot see or change another owner\'s campaign; administrators 
   assert.equal(list2.length, 0);
 });
 
-test('C06 launch runs fetch -> verify -> copy and stops for human review; only valid addresses get copy', async () => {
+test('C06 launch runs fetch -> verify -> copy and, with automatic start off, stops for human review; only valid addresses get copy', async () => {
   const l = await call('POST', `/campaigns/${s.id}/launch`, { token: tok.owner });
   assert.equal(l.status, 200);
   assert.equal(l.body.campaign.status, 'running');
@@ -173,4 +173,63 @@ test('C12 CSV import before launch adds valid rows, skips suppressed addresses, 
   const fd2 = new FormData();
   fd2.append('file', new Blob(['first_name,email\nX,x@y.example\n'], { type: 'text/csv' }), 'l.csv');
   assert.equal((await call('POST', `/campaigns/${s.id}/leads/import`, { token: tok.owner, form: fd2 })).status, 409);
+});
+
+// Waits until a campaign reaches one of `stages`; a small sandbox list can (correctly) trip the 30% risky-address
+// rule, and the operator then reviews and resumes, as in campaignInReview.
+async function waitFor(id, stages) {
+  const st = () => ctx.db.one('SELECT stage, status, paused_reason FROM campaigns WHERE campaign_id = $1', [id]);
+  const until = async () => { const x = await st(); return stages.includes(x.stage) || x.status === 'paused'; };
+  await ctx.jobs.drain({ until });
+  if ((await st()).status === 'paused' && /risky/.test((await st()).paused_reason)) {
+    await call('POST', `/campaigns/${id}/resume`, { token: tok.owner });
+    await ctx.jobs.drain({ until });
+  }
+  return st();
+}
+
+test('C13 automatic start: after the copy is written, grounded sequences are approved and sending starts without a click', async () => {
+  await addInboxes(call, tok.admin, 3, 30);
+  const c = (await call('POST', '/campaigns', { token: tok.owner, body: campaignBody(ctx.base, 'brightdesk', { max_leads: 12, auto_start: true }) })).body.campaign;
+  assert.equal(c.auto_start, true);
+  await call('POST', `/campaigns/${c.campaign_id}/analyze`, { token: tok.owner });
+  await call('POST', `/campaigns/${c.campaign_id}/launch`, { token: tok.owner });
+  const st = await waitFor(c.campaign_id, ['sending']);
+  assert.deepEqual([st.stage, st.status], ['sending', 'running']);
+  const seq = await ctx.db.one(
+    `SELECT count(*) FILTER (WHERE s.approved)::int approved, count(*) FILTER (WHERE s.grounded)::int grounded,
+            count(*) FILTER (WHERE s.approved AND NOT s.grounded)::int ungrounded_approved, count(*) FILTER (WHERE s.approved_by IS NOT NULL)::int by_person
+     FROM email_sequences s JOIN leads l USING (lead_id) WHERE l.campaign_id = $1`, [c.campaign_id]);
+  assert.ok(seq.approved > 0);
+  assert.deepEqual([seq.approved, seq.ungrounded_approved, seq.by_person], [seq.grounded, 0, 0]);
+  const actions = (await ctx.db.query('SELECT action FROM audit_logs WHERE campaign_id = $1', [c.campaign_id])).map((a) => a.action);
+  assert.ok(actions.includes('copy_auto_approved') && actions.includes('auto_start') && !actions.includes('start_sending'));
+  const kinds = (await ctx.db.query('SELECT kind FROM notifications WHERE campaign_id = $1', [c.campaign_id])).map((n) => n.kind);
+  assert.ok(kinds.includes('sending_started') && !kinds.includes('review_ready'));
+  assert.equal(Number(await ctx.db.value('SELECT count(*) FROM leads WHERE campaign_id = $1 AND external_lead_id IS NOT NULL', [c.campaign_id])), seq.approved);
+});
+
+test('C14 automatic start waits in review when no inbox is free; the switch can change only until the copy is written', async () => {
+  const c = (await call('POST', '/campaigns', { token: tok.owner, body: campaignBody(ctx.base, 'brightdesk', { max_leads: 12, auto_start: true }) })).body.campaign;
+  const id = c.campaign_id;
+  assert.equal((await call('PATCH', `/campaigns/${id}`, { token: tok.owner, body: { auto_start: false } })).body.campaign.auto_start, false);
+  assert.equal((await call('PATCH', `/campaigns/${id}`, { token: tok.owner, body: { auto_start: true } })).body.campaign.auto_start, true);
+  await call('POST', `/campaigns/${id}/analyze`, { token: tok.owner });
+  await call('POST', `/campaigns/${id}/launch`, { token: tok.owner });
+  // while leads are being found the switch can still change, but other settings cannot
+  assert.equal((await call('PATCH', `/campaigns/${id}`, { token: tok.owner, body: { max_leads: 5 } })).status, 409);
+  assert.equal((await call('PATCH', `/campaigns/${id}`, { token: tok.owner, body: { auto_start: true } })).status, 200);
+  const paused = (await ctx.db.query(`UPDATE inboxes SET state = 'paused' WHERE campaign_id IS NULL AND state = 'active' RETURNING inbox_id`)).map((r) => r.inbox_id);
+  const st = await waitFor(id, ['review', 'sending']);
+  assert.deepEqual([st.stage, st.status], ['review', 'running']);
+  const approved = Number(await ctx.db.value('SELECT count(*) FROM email_sequences s JOIN leads l USING (lead_id) WHERE l.campaign_id = $1 AND s.approved', [id]));
+  assert.ok(approved > 0);
+  const held = await ctx.db.one(`SELECT body FROM notifications WHERE campaign_id = $1 AND kind = 'auto_start_held'`, [id]);
+  assert.match(held.body, /No free sending inboxes/);
+  assert.equal((await call('PATCH', `/campaigns/${id}`, { token: tok.owner, body: { auto_start: false } })).status, 409);
+  await addInboxes(call, tok.admin, 2, 30);
+  const r = await call('POST', `/campaigns/${id}/start-sending`, { token: tok.owner });
+  assert.equal(r.status, 200, r.text);
+  assert.equal((await waitFor(id, ['sending'])).stage, 'sending');
+  if (paused.length) await ctx.db.query(`UPDATE inboxes SET state = 'active' WHERE inbox_id = ANY($1::uuid[])`, [paused]);
 });

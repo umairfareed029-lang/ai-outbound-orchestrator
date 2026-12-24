@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-17T12:11:46.577Z",
-  "source_sha256": "b17d83defd85fb91a9ff87646f7409aa3f3f1431087bf885d11a5752836ed2ab",
+  "generated_at": "2026-12-18T10:03:04.641Z",
+  "source_sha256": "bbe2c0d607331e064f29561c2fb7bf9fef1a58146d4092d955a55db55edb9246",
   "database": "PGlite (embedded)",
-  "backupMs": 1054,
-  "restoreMs": 903,
-  "backupSizeKb": 5578,
+  "backupMs": 783,
+  "restoreMs": 875,
+  "backupSizeKb": 5574,
   "identicalAfterRestore": true,
   "rowsAfterWipe": 0,
   "tables": {
@@ -29,8 +29,8 @@
       "match": true
     },
     "email_sequences": {
-      "before": 162,
-      "after": 162,
+      "before": 172,
+      "after": 172,
       "match": true
     },
     "inboxes": {
@@ -39,28 +39,28 @@
       "match": true
     },
     "sends": {
-      "before": 221,
-      "after": 221,
+      "before": 235,
+      "after": 235,
       "match": true
     },
     "reply_events": {
-      "before": 7,
-      "after": 7,
+      "before": 6,
+      "after": 6,
       "match": true
     },
     "audit_logs": {
-      "before": 345,
-      "after": 345,
+      "before": 372,
+      "after": 372,
       "match": true
     },
     "notifications": {
-      "before": 7,
-      "after": 7,
+      "before": 3,
+      "after": 3,
       "match": true
     },
     "suppression_list": {
-      "before": 3,
-      "after": 3,
+      "before": 1,
+      "after": 1,
       "match": true
     },
     "providers": {
@@ -74,13 +74,13 @@
       "match": true
     },
     "linkedin_touches": {
-      "before": 117,
-      "after": 117,
+      "before": 119,
+      "after": 119,
       "match": true
     },
     "webhook_events": {
-      "before": 230,
-      "after": 230,
+      "before": 242,
+      "after": 242,
       "match": true
     },
     "stored_files": {

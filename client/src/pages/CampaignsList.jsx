@@ -3,7 +3,7 @@ import api from '../api';
 import { Chip, Empty, Loading, Banner, fmtDay, titleCase, useLoad } from '../components/ui';
 
 export const STAGE_LABEL = {
-  setup: 'Setup', analyzed: 'ICP ready', sourcing: 'Finding leads', verifying: 'Verifying emails', writing: 'Writing copy',
+  setup: 'Setup', analyzed: 'ICP ready', sourcing: 'Finding leads', verifying: 'Checking emails', writing: 'Writing copy',
   review: 'Awaiting approval', launching: 'Launching', sending: 'Sending', completed: 'Completed',
 };
 

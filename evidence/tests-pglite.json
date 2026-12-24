@@ -1,49 +1,49 @@
 {
-  "generated_at": "2026-12-17T12:15:03.541Z",
-  "source_sha256": "b17d83defd85fb91a9ff87646f7409aa3f3f1431087bf885d11a5752836ed2ab",
-  "source_files": 141,
+  "generated_at": "2026-12-18T10:05:15.303Z",
+  "source_sha256": "bbe2c0d607331e064f29561c2fb7bf9fef1a58146d4092d955a55db55edb9246",
+  "source_files": 143,
   "node": "v22.23.5",
   "platform": "linux x64",
   "database": "PGlite (embedded PostgreSQL, fresh folder per test file)",
   "runs": [
     {
       "run": 1,
-      "tests": 89,
-      "pass": 89,
+      "tests": 92,
+      "pass": 92,
       "fail": 0,
-      "seconds": 28,
+      "seconds": 24,
       "exitCode": 0
     },
     {
       "run": 2,
-      "tests": 89,
-      "pass": 89,
+      "tests": 92,
+      "pass": 92,
       "fail": 0,
-      "seconds": 28.3,
+      "seconds": 24.2,
       "exitCode": 0
     },
     {
       "run": 3,
-      "tests": 89,
-      "pass": 89,
+      "tests": 92,
+      "pass": 92,
       "fail": 0,
-      "seconds": 28.1,
+      "seconds": 26.9,
       "exitCode": 0
     },
     {
       "run": 4,
-      "tests": 89,
-      "pass": 89,
+      "tests": 92,
+      "pass": 92,
       "fail": 0,
-      "seconds": 27.4,
+      "seconds": 24.8,
       "exitCode": 0
     },
     {
       "run": 5,
-      "tests": 89,
-      "pass": 89,
+      "tests": 92,
+      "pass": 92,
       "fail": 0,
-      "seconds": 27.9,
+      "seconds": 26.6,
       "exitCode": 0
     }
   ],
@@ -160,7 +160,7 @@
     },
     {
       "id": "C06",
-      "name": "C06 launch runs fetch -> verify -> copy and stops for human review; only valid addresses get copy",
+      "name": "C06 launch runs fetch -> verify -> copy and, with automatic start off, stops for human review; only valid addresses get copy",
       "ok": true
     },
     {
@@ -191,6 +191,16 @@
     {
       "id": "C12",
       "name": "C12 CSV import before launch adds valid rows, skips suppressed addresses, and is refused after launch",
+      "ok": true
+    },
+    {
+      "id": "C13",
+      "name": "C13 automatic start: after the copy is written, grounded sequences are approved and sending starts without a click",
+      "ok": true
+    },
+    {
+      "id": "C14",
+      "name": "C14 automatic start waits in review when no inbox is free; the switch can change only until the copy is written",
       "ok": true
     },
     {
@@ -250,22 +260,22 @@
     },
     {
       "id": "F-B1",
-      "name": "F-B1 Apollo rate limit (429 twice): the fetch job backs off, retries and succeeds",
+      "name": "F-B1 Claude research rate limit (429 twice): the fetch job backs off, retries and succeeds",
       "ok": true
     },
     {
       "id": "F-B2",
-      "name": "F-B2 Apollo down: after three failures the remaining leads switch to AmpleLeads",
+      "name": "F-B2 Claude research down: after three failed batches with no leads the campaign pauses with the reason",
       "ok": true
     },
     {
       "id": "F-C",
-      "name": "F-C AmpleLeads never finishes: after the 48 hour limit the campaign continues with a partial list from Apollo",
+      "name": "F-C Claude research runs dry: after three batches find nobody new the campaign continues with the partial list",
       "ok": true
     },
     {
       "id": "F-D",
-      "name": "F-D too many risky addresses: risky ones are re-verified once, then the campaign pauses for review",
+      "name": "F-D too many risky addresses: risky ones are checked again once, then the campaign pauses for review",
       "ok": true
     },
     {
@@ -310,7 +320,7 @@
     },
     {
       "id": "L03",
-      "name": "L03 live sourcing: Apollo search + enrichment and an AmpleLeads run; MillionVerifier per address",
+      "name": "L03 live sourcing: Claude research with web search and web fetch, evidence checks, a paused turn, and free email checks with DNS",
       "ok": true
     },
     {
@@ -345,12 +355,12 @@
     },
     {
       "id": "L10",
-      "name": "L10 sandbox and live data never mix: live sending is refused while a lead source is in sandbox mode, and a sandbox campaign stays simulated after keys are added (DEF-17)",
+      "name": "L10 sandbox and live data never mix: live sending is refused while Claude research is in sandbox mode, and a sandbox campaign stays simulated after keys are added (DEF-17)",
       "ok": true
     },
     {
       "id": "E01",
-      "name": "E01 full pipeline from website to review with both lead sources",
+      "name": "E01 full pipeline from website to review with leads from Claude research",
       "ok": true
     },
     {
@@ -425,12 +435,12 @@
     },
     {
       "id": "U21",
-      "name": "U21 Apollo search parameters and the Apollo web search link are built from the ICP",
+      "name": "U21 Claude research request: web search and web fetch tools, the region as search location, the ICP brief and the exclude list",
       "ok": true
     },
     {
       "id": "U22",
-      "name": "U22 MillionVerifier results map to valid / risky / invalid",
+      "name": "U22 free email checks: format, role, free-mail and disposable addresses, mail server, and how the address was found",
       "ok": true
     },
     {
@@ -440,7 +450,12 @@
     },
     {
       "id": "U24",
-      "name": "U24 AmpleLeads export rows become normalised leads with provider descriptions as research",
+      "name": "U24 Claude research output is kept only with evidence: unsourced people and unsupported facts are dropped, and each address records how it was found",
+      "ok": true
+    },
+    {
+      "id": "U25",
+      "name": "U25 email checker DNS: MX records, A-record fallback, a null MX, an unknown domain and a DNS timeout",
       "ok": true
     },
     {

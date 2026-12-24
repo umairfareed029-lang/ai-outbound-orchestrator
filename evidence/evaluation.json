@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T12:11:32.551Z",
-  "source_sha256": "b17d83defd85fb91a9ff87646f7409aa3f3f1431087bf885d11a5752836ed2ab",
+  "generated_at": "2026-12-18T10:02:48.487Z",
+  "source_sha256": "bbe2c0d607331e064f29561c2fb7bf9fef1a58146d4092d955a55db55edb9246",
   "note": "Built-in rule engines only. All datasets were written by the developer before the corresponding rules; the test split was hashed before tuning (see evidence/dataset-freeze.txt).",
   "testSplitHashMatchesFreeze": true,
   "replyClassifier": {
@@ -385,7 +385,7 @@
       "followupsOk": 250,
       "bodyWordsMin": 120,
       "bodyWordsMax": 132,
-      "bodyWordsMean": 124.2
+      "bodyWordsMean": 124.4
     },
     "routewise": {
       "n": 250,
@@ -397,7 +397,7 @@
       "followupsOk": 250,
       "bodyWordsMin": 121,
       "bodyWordsMax": 133,
-      "bodyWordsMean": 129.4
+      "bodyWordsMean": 129.3
     },
     "pipelineforge": {
       "n": 250,
@@ -409,7 +409,7 @@
       "followupsOk": 250,
       "bodyWordsMin": 120,
       "bodyWordsMax": 133,
-      "bodyWordsMean": 124.7
+      "bodyWordsMean": 124.2
     },
     "classwise": {
       "n": 250,
@@ -421,7 +421,7 @@
       "followupsOk": 250,
       "bodyWordsMin": 120,
       "bodyWordsMax": 134,
-      "bodyWordsMean": 126.3
+      "bodyWordsMean": 125.9
     }
   }
 }

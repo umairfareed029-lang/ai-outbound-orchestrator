@@ -5,8 +5,8 @@ import { useAuth } from '../auth';
 import { Banner, Loading, fmtDate, useAction, useLoad } from '../components/ui';
 
 const FAILURES = [
-  ['scrape_fail', 'Website cannot be read (error case A)'], ['apollo_down', 'Apollo is down: switch to AmpleLeads (case B)'], ['apollo_rate_limit', 'Apollo returns 429 twice, then works (case B)'],
-  ['ampleleads_never_ready', 'AmpleLeads run never finishes: partial list from Apollo (case C)'], ['verify_high_risky', 'Many risky addresses: re-verify, then pause (case D)'],
+  ['scrape_fail', 'Website cannot be read (error case A)'], ['research_rate_limit', 'Claude research returns 429 twice, then works (case B)'], ['research_down', 'Claude research is down: pause after 3 failed batches (case B)'],
+  ['research_exhausted', 'Research finds only 10 people: continue with a partial list (case C)'], ['verify_high_risky', 'Many risky addresses: check again, then pause (case D)'],
   ['instantly_fail_once', 'Instantly upload fails once, then retries (case E)'], ['bounce_spike', 'Bounce spike: auto-pause and quarantine (case F)'], ['linkedin_throttle', 'LinkedIn throttles: back off 24 hours (case G)'],
 ];
 
@@ -35,7 +35,7 @@ export default function Settings() {
           {num('bounce_pause_rate', 'Pause campaign above this bounce rate', 'Fraction, e.g. 0.05 = 5%.')}
           {num('complaint_pause_rate', 'Pause campaign above this spam-complaint rate', 'e.g. 0.001 = 0.1%.')}
           {num('min_sample_sends', 'Minimum emails before rates are judged', null, 1)}
-          {num('risky_max_rate', 'Maximum share of risky addresses', 'Above this the list is re-verified once, then the campaign pauses.')}
+          {num('risky_max_rate', 'Maximum share of risky addresses', 'Above this the list is checked again once, then the campaign pauses.')}
           {num('reply_confidence_threshold', 'Alert the owner for interested replies above this confidence')}
           {isAdmin && <button type="button" className="btn" disabled={busy} onClick={() => save(['bounce_pause_rate', 'complaint_pause_rate', 'min_sample_sends', 'risky_max_rate', 'reply_confidence_threshold'])}>Save</button>}
         </div>
@@ -62,7 +62,7 @@ export default function Settings() {
           <div className="field"><span className="field-label">Failure injection (to demonstrate recovery)</span>
             {FAILURES.map(([k, label]) => (
               <label key={k} className="check" style={{ display: 'flex', marginBottom: 4 }}>
-                <input type="checkbox" disabled={!isAdmin} checked={Boolean(f[k])} onChange={(e) => setS({ ...s, sandbox_failures: { ...f, [k]: e.target.checked ? (k === 'apollo_rate_limit' ? 2 : true) : undefined } })} />{label}
+                <input type="checkbox" disabled={!isAdmin} checked={Boolean(f[k])} onChange={(e) => setS({ ...s, sandbox_failures: { ...f, [k]: e.target.checked ? (k === 'research_rate_limit' ? 2 : true) : undefined } })} />{label}
               </label>
             ))}
           </div>

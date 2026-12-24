@@ -37,9 +37,47 @@ function llmAnswer(system, user) {
   return { ok: true };
 }
 
-function people(n, offset = 0) {
-  return Array.from({ length: n }, (_, i) => ({ id: `ap-${offset + i}`, first_name: ['Alice', 'Ben', 'Cara', 'Dan', 'Eve'][i % 5], last_name_obfuscated: 'X***', title: 'Head of Customer Support', organization: { name: `Org ${offset + i}` } }));
+// Claude research mock: a search, a fetched company page, then the model's JSON. The first research request is
+// paused (stop_reason "pause_turn") so the connector must send the assistant turn back to continue it.
+const SHOPS = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ i, domain: `shop${i}.example`, fact: `Shop ${i} opened a new showroom in Leeds in March and now ships to 12 countries.` }));
+const pageText = (sh) => `Shop ${sh.i} sells handmade furniture online across the United Kingdom. ${sh.fact} Contact us any time.`;
+const person = (first, last, shop, extra = {}) => ({
+  first_name: first, last_name: last, title: 'Head of Customer Support', company_name: `Shop ${shop}`, company_domain: `shop${shop}.example`,
+  city: 'Leeds', country: 'United Kingdom', industry: 'E-commerce', employees: 40, person_source_url: `https://shop${shop}.example/team`,
+  person_linkedin: `https://linkedin.example/in/${first.toLowerCase()}-${last.toLowerCase()}`, email_pattern: 'first.last', pattern_source_url: `https://shop${shop}.example/contact`,
+  facts: [{ text: SHOPS[shop].fact, source_url: `https://shop${shop}.example/about` }], ...extra,
+});
+const RESEARCH_LEADS = [
+  person('Alice', 'Archer', 0),
+  person('Ben', 'Brook', 0, { email: 'ben@shop0.example', email_source_url: 'https://shop0.example/team', email_pattern: 'unknown' }),
+  person('Jon', 'Jones', 0), // a third person at the same company is not kept
+  person('Cara', 'Cole', 1),
+  person('Dora', 'Dunn', 2, { pattern_source_url: '' }), // no evidence for the pattern: guessed, so risky
+  person('Eve', 'Evans', 3, { email_pattern: 'f.last' }),
+  person('Fay', 'Ford', 4), // shop4.example has no mail server: invalid
+  person('Gus', 'Gray', 5, { email_pattern: 'first' }),
+  person('Hal', 'Hart', 5, { email_pattern: 'first' }),
+  person('Kim', 'Kerr', 6, { facts: [{ text: 'Shop 6 raised a Series B round of 20 million last month.', source_url: 'https://shop6.example/about' }, { text: SHOPS[6].fact, source_url: 'https://shop6.example/about' }] }),
+  person('Ivy', 'Inman', 6, { person_source_url: 'https://shop6.example/people/ivy' }), // page never retrieved: dropped
+];
+let researchCalls = 0;
+function researchAnswer(body) {
+  researchCalls += 1;
+  const search = [{ type: 'server_tool_use', id: `s${researchCalls}`, name: 'web_search', input: { query: 'furniture e-commerce Leeds head of customer support' } },
+    { type: 'web_search_tool_result', tool_use_id: `s${researchCalls}`, content: [...SHOPS.flatMap((sh) => [`https://${sh.domain}/team`, `https://${sh.domain}/contact`]), ...RESEARCH_LEADS.map((l) => l.person_linkedin)].map((url) => ({ type: 'web_search_result', url, title: url, encrypted_content: 'x', page_age: 'December 2026' })) }];
+  if (body.messages.length === 1 && researchCalls === 1) return { stop_reason: 'pause_turn', content: search };
+  const fetches = SHOPS.flatMap((sh) => [{ type: 'server_tool_use', id: `f${sh.i}`, name: 'web_fetch', input: { url: `https://${sh.domain}/about` } },
+    { type: 'web_fetch_tool_result', tool_use_id: `f${sh.i}`, content: { type: 'web_fetch_result', url: `https://${sh.domain}/about`, content: { type: 'document', source: { type: 'text', media_type: 'text/plain', data: pageText(sh) } }, retrieved_at: '2026-12-18T10:00:00Z' } }]);
+  return { stop_reason: 'end_turn', content: [...(body.messages.length === 1 ? search : []), ...fetches, { type: 'text', text: JSON.stringify({ leads: RESEARCH_LEADS }) }] };
 }
+
+// DNS for the live email check: every shop has an MX record except shop4.example, which has no mail server at all.
+const dns = require('dns');
+dns.promises.Resolver.prototype.resolveMx = async function resolveMx(domain) {
+  if (domain === 'shop4.example') throw Object.assign(new Error('no data'), { code: 'ENODATA' });
+  return [{ exchange: `mx.${domain}`, priority: 10 }];
+};
+dns.promises.Resolver.prototype.resolve4 = async function resolve4() { throw Object.assign(new Error('not found'), { code: 'ENOTFOUND' }); };
 
 async function startMock() {
   mock = http.createServer(async (req, res) => {
@@ -50,25 +88,13 @@ async function startMock() {
     log.push({ method: req.method, path: url.pathname, query: Object.fromEntries(url.searchParams), headers: req.headers, body });
     const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
     const p = url.pathname;
-    if (p === '/apollo/mixed_people/api_search') {
-      if (req.headers['x-api-key'] !== 'apollo-key') return send(401, { error: 'bad key' });
-      const per = Number(url.searchParams.get('per_page'));
-      return send(200, { total_entries: 6, people: people(Math.min(per, 6)) });
-    }
-    if (p === '/apollo/people/bulk_match') {
-      return send(200, { matches: body.details.map((d, i) => ({ id: d.id, first_name: d.first_name, last_name: `Live${i}`, title: 'Head of Customer Support', email: `${d.first_name.toLowerCase()}.${d.id}@org.example`, linkedin_url: `https://linkedin.example/in/${d.id}`, city: 'Leeds', country: 'United Kingdom', organization: { name: d.organization_name, website_url: 'https://org.example', estimated_num_employees: 40, industry: 'e-commerce', short_description: `${d.organization_name} runs an online store that ships to 12 countries from Leeds.` } })) });
-    }
-    if (p === '/amp/apollo/scrape') return send(200, { success: true, data: { run_id: 'amp-run-1', status: 'processing' } });
-    if (p === '/amp/apollo/status/amp-run-1') return send(200, { success: true, data: { run_id: 'amp-run-1', status: 'completed', leads_extracted: 4 } });
-    if (p === '/amp/apollo/export/amp-run-1') {
-      return send(200, Array.from({ length: 4 }, (_, i) => ({ first_name: ['Fay', 'Gus', 'Hal', 'Ivy'][i], last_name: 'Amp', email: `amp${i}@shop${i}.example`, title: 'Support Manager', company_name: `Shop ${i}`, company_domain: `shop${i}.example`, employees_count: '25', country: 'United Kingdom', company_short_description: `Shop ${i} sells handmade furniture online across the United Kingdom.` })));
-    }
-    if (p === '/amp/credits') return send(200, { success: true, data: { available_credits: 500 } });
-    if (p === '/mv/credits') return send(200, { credits: 1000 });
-    if (p === '/mv/') {
-      if (url.searchParams.get('api') !== 'mv-key') return send(200, { error: 'Invalid API key' });
-      const email = url.searchParams.get('email');
-      return send(200, { email, result: email.startsWith('amp3@') ? 'catch_all' : 'ok', quality: 'good', subresult: 'ok' });
+    if (p.startsWith('/research/')) {
+      if (req.headers['x-api-key'] !== 'research-key' || req.headers['anthropic-version'] !== '2023-06-01') return send(401, { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } });
+      if (p === '/research/models' && req.method === 'GET') return send(200, { data: [{ id: 'claude-sonnet-5-5', type: 'model' }], has_more: false });
+      if (p === '/research/messages') {
+        const a = researchAnswer(body);
+        return send(200, { id: `msg_${researchCalls}`, type: 'message', role: 'assistant', model: body.model, stop_reason: a.stop_reason, content: a.content, usage: { input_tokens: 5000, output_tokens: 900, server_tool_use: { web_search_requests: 1, web_fetch_requests: a.stop_reason === 'pause_turn' ? 0 : 7 } } });
+      }
     }
     if (p.startsWith('/instantly/')) {
       if (req.headers.authorization !== 'Bearer inst-key') return send(401, { message: 'Missing Authorization header' });
@@ -108,27 +134,24 @@ test.before(async () => {
     assert.equal(r.status, 200, r.text);
     assert.equal(r.body.test.ok, true, `${provider}: ${JSON.stringify(r.body.test)}`);
   };
-  await connect('apollo', 'apollo-key', { baseUrl: `${mockBase}/apollo` });
-  await connect('ampleleads', 'amp-key', { baseUrl: `${mockBase}/amp` });
-  await connect('millionverifier', 'mv-key', { baseUrl: `${mockBase}/mv` });
+  await connect('research', 'research-key', { baseUrl: `${mockBase}/research`, model: 'claude-sonnet-5-5', leadsPerBatch: 10 });
   await connect('instantly', 'inst-key', { baseUrl: `${mockBase}/instantly` });
   await connect('linkedin', `${mockBase}/linkedin-hook`, {});
   await connect('llm', 'llm-key', { kind: 'openai_compatible', baseUrl: `${mockBase}/llm`, model: 'mock-model-1' });
-  await require('../../server/services/settings').set({ ampleleads_poll_minutes: 0.005, public_url: 'https://aiobo-tunnel.example' });
+  await require('../../server/services/settings').set({ public_url: 'https://aiobo-tunnel.example' });
   await call('POST', '/inboxes', { token: tok.admin, body: { emails: 'live1@seller.example\nlive2@seller.example', age_days: 40 } });
 });
 test.after(async () => { await ctx.close(); mock.close(); });
 
 test('L01 provider tests call the documented endpoints with the right authentication', () => {
-  assert.equal(find('/apollo/mixed_people/api_search')[0].headers['x-api-key'], 'apollo-key');
-  assert.equal(find('/amp/credits', 'GET')[0].query.api_key, 'amp-key');
-  assert.equal(find('/mv/credits', 'GET')[0].query.api, 'mv-key');
+  const models = find('/research/models', 'GET')[0];
+  assert.deepEqual([models.headers['x-api-key'], models.headers['anthropic-version']], ['research-key', '2023-06-01']);
   assert.equal(find('/instantly/campaigns', 'GET')[0].headers.authorization, 'Bearer inst-key');
   assert.equal(find('/llm/chat/completions')[0].headers.authorization, 'Bearer llm-key');
 });
 
 test('L02 live analysis uses the LLM, validates its JSON and records the prompt and response', async () => {
-  const c = await call('POST', '/campaigns', { token: tok.owner, body: campaignBody(ctx.base, 'brightdesk', { max_leads: 10, lead_source: 'both', cadence: '3, 4' }) });
+  const c = await call('POST', '/campaigns', { token: tok.owner, body: campaignBody(ctx.base, 'brightdesk', { max_leads: 10, cadence: '3, 4' }) });
   id = c.body.campaign.campaign_id;
   const a = await call('POST', `/campaigns/${id}/analyze`, { token: tok.owner });
   assert.equal(a.status, 200);
@@ -142,33 +165,53 @@ test('L02 live analysis uses the LLM, validates its JSON and records the prompt 
   assert.match(audit.prompt, /BrightDesk/);
 });
 
-test('L03 live sourcing: Apollo search + enrichment and an AmpleLeads run; MillionVerifier per address', async () => {
+test('L03 live sourcing: Claude research with web search and web fetch, evidence checks, a paused turn, and free email checks with DNS', async () => {
   await call('POST', `/campaigns/${id}/launch`, { token: tok.owner });
   await ctx.jobs.drain({ timeoutMs: 30000, until: async () => (await ctx.db.one('SELECT stage FROM campaigns WHERE campaign_id = $1', [id])).stage === 'review' });
-  const search = find('/apollo/mixed_people/api_search').pop();
-  assert.ok(search.query['person_titles[]']);
-  assert.equal(search.query['organization_num_employees_ranges[]'], '51,200');
-  const match = find('/apollo/people/bulk_match').pop();
-  assert.ok(match.body.details.length <= 10);
-  const scrape = find('/amp/apollo/scrape').pop();
-  assert.ok(scrape.body.apollo_url.startsWith('https://app.apollo.io/#/people?'));
-  assert.equal(scrape.body.fetch_count, 100); // AmpleLeads minimum
-  assert.equal(find('/mv/', 'GET').filter((r) => r.query.email).length, 9);
-  const leads = await ctx.db.query('SELECT source, verification_status FROM leads WHERE campaign_id = $1', [id]);
-  assert.equal(leads.filter((l) => l.source === 'apollo').length, 5);
-  assert.equal(leads.filter((l) => l.source === 'ampleleads').length, 4);
-  assert.equal(leads.filter((l) => l.verification_status === 'risky').length, 1);
+  const reqs = find('/research/messages');
+  const first = reqs[0];
+  assert.equal(first.body.model, 'claude-sonnet-5-5');
+  assert.deepEqual(first.body.tools.map((t) => t.type), ['web_search_20250305', 'web_fetch_20250910']);
+  assert.deepEqual(first.body.tools[0].user_location, { type: 'approximate', country: 'GB' });
+  assert.match(first.body.system, /B2B lead researcher/);
+  assert.match(first.body.messages[0].content, /Find 10 people/);
+  // the paused turn is continued by sending the assistant turn back unchanged
+  assert.deepEqual(reqs[1].body.messages.map((m) => m.role), ['user', 'assistant']);
+  assert.equal(reqs[1].body.messages[1].content[1].type, 'web_search_tool_result');
+  // 9 people had evidence, so research asked again; later batches exclude the companies already found and
+  // find nobody new, so after 3 empty batches the campaign continues with the 9 leads (error case C)
+  assert.match(reqs[2].body.messages[0].content, /already found\): .*shop0\.example/);
+  assert.equal(reqs.length, 5);
+  const leads = await ctx.db.query('SELECT first_name, email, email_confidence, verification_status, verification_result, research, search_link FROM leads WHERE campaign_id = $1 ORDER BY first_name', [id]);
+  const by = Object.fromEntries(leads.map((l) => [l.first_name, l]));
+  assert.deepEqual(Object.keys(by).sort(), ['Alice', 'Ben', 'Cara', 'Dora', 'Eve', 'Fay', 'Gus', 'Hal', 'Kim']);
+  assert.deepEqual([by.Alice.email, by.Alice.email_confidence, by.Alice.verification_status], ['alice.archer@shop0.example', 'pattern', 'valid']);
+  assert.deepEqual([by.Ben.email, by.Ben.email_confidence, by.Ben.verification_result], ['ben@shop0.example', 'published', 'ok_published']);
+  assert.deepEqual([by.Dora.email_confidence, by.Dora.verification_status, by.Dora.verification_result], ['guessed', 'risky', 'pattern_guess']);
+  assert.deepEqual([by.Eve.email, by.Gus.email], ['e.evans@shop3.example', 'gus@shop5.example']);
+  assert.deepEqual([by.Fay.verification_status, by.Fay.verification_result], ['invalid', 'no_mail_server']);
+  // Kim's invented funding sentence is not on the fetched page, so only the real fact is kept
+  assert.deepEqual(by.Kim.research.map((r) => r.text), [SHOPS[6].fact]);
+  assert.equal(by.Alice.search_link, 'https://shop0.example/team');
+  const fetchJob = await ctx.db.one(`SELECT result FROM jobs WHERE campaign_id = $1 AND stage = 'fetch'`, [id]);
+  assert.deepEqual([fetchJob.result.found, fetchJob.result.stopped], [9, 'exhausted']);
+  // totals over the 4 answers: Ivy has no retrieved source page in each; Kim's invented fact once; then all 10
+  // remaining people (Jon included) belong to excluded companies in each of the 3 later answers
+  assert.deepEqual([fetchJob.result.dropped.unsourced_person, fetchJob.result.dropped.unsupported_fact, fetchJob.result.dropped.excluded], [4, 1, 30]);
+  const audit = await ctx.db.one(`SELECT * FROM audit_logs WHERE campaign_id = $1 AND action = 'lead_research' ORDER BY created_at LIMIT 1`, [id]);
+  assert.equal(audit.model, 'claude-sonnet-5-5');
+  assert.match(audit.response, /9 people with evidence, 9 new/);
 });
 
 test('L04 live copywriting uses the LLM; the guardrail replaces an ungrounded first line and rejects an email with an invented funding claim', async () => {
   const seqs = await ctx.db.query('SELECT s.*, l.first_name, l.lead_id FROM email_sequences s JOIN leads l USING (lead_id) WHERE l.campaign_id = $1', [id]);
-  assert.equal(seqs.length, 8);
+  assert.equal(seqs.length, 7); // valid addresses only: Dora is risky and Fay invalid
   const normal = seqs.filter((s) => !/^[AC]/.test(s.first_name));
   assert.ok(normal.length >= 5 && normal.every((s) => s.generator === 'llm' && s.model === 'mock-model-1' && s.grounded));
   const alice = seqs.find((s) => s.first_name === 'Alice');
   assert.equal(alice.generator, 'llm');
   assert.equal(alice.grounded, false);
-  assert.match(alice.first_line, /^I came across Org 0 /);
+  assert.match(alice.first_line, /^I came across Shop 0 /);
   assert.ok(!/retail summit/.test(alice.body));
   const cara = seqs.find((s) => s.first_name === 'Cara');
   assert.equal(cara.generator, 'builtin');
@@ -187,7 +230,7 @@ test('L05 live launch: Instantly campaign, lead upload with copy variables, webh
   assert.equal(created.body.sequences[0].steps.length, 3);
   const add = find('/instantly/leads/add')[0];
   assert.equal(add.body.campaign_id, 'inst-cmp-1');
-  assert.equal(add.body.leads.length, 8);
+  assert.equal(add.body.leads.length, 7);
   assert.ok(add.body.leads.every((l) => l.custom_variables.ai_subject && l.custom_variables.ai_body && l.custom_variables.ai_followup_2));
   assert.ok(add.body.leads.every((l) => !/Series B|retail summit/.test(JSON.stringify(l))));
   const hook = find('/instantly/webhooks')[0];
@@ -258,21 +301,21 @@ test('L09 live campaigns are checked by the maintenance loop: bounces over the l
   assert.equal(find('/instantly/campaigns/inst-cmp-1/pause').length, 1);
 });
 
-test('L10 sandbox and live data never mix: live sending is refused while a lead source is in sandbox mode, and a sandbox campaign stays simulated after keys are added (DEF-17)', async () => {
+test('L10 sandbox and live data never mix: live sending is refused while Claude research is in sandbox mode, and a sandbox campaign stays simulated after keys are added (DEF-17)', async () => {
   const set = (provider, mode, extra = {}) => call('POST', '/providers/connect', { token: tok.admin, body: { provider, mode, test: false, ...extra } });
-  await set('apollo', 'sandbox');
-  const c = (await call('POST', '/campaigns', { token: tok.owner, body: campaignBody(ctx.base, 'routewise', { max_leads: 6, lead_source: 'apollo', cadence: '3, 4' }) })).body.campaign;
+  await set('research', 'sandbox');
+  const c = (await call('POST', '/campaigns', { token: tok.owner, body: campaignBody(ctx.base, 'routewise', { max_leads: 6, cadence: '3, 4' }) })).body.campaign;
   await call('PATCH', `/campaigns/${c.campaign_id}`, { token: tok.owner, body: { icp_definition: { product: 'Route planning', industry: 'Logistics', buyer_roles: ['Fleet Manager'], pain_points: ['Late deliveries'], company_size_buckets: ['51-200'] } } });
   const refused = await call('POST', `/campaigns/${c.campaign_id}/launch`, { token: tok.owner });
   assert.equal(refused.status, 409);
-  assert.match(refused.body.error.message, /Apollo\.io is still in sandbox mode/);
+  assert.match(refused.body.error.message, /Claude research is still in sandbox mode/);
   assert.equal((await ctx.db.one('SELECT status FROM campaigns WHERE campaign_id = $1', [c.campaign_id])).status, 'draft');
-  // launched while Instantly is in sandbox mode, then Instantly and Apollo are connected again
+  // launched while Instantly is in sandbox mode, then Instantly and Claude research are connected again
   await set('instantly', 'sandbox');
   assert.equal((await call('POST', `/campaigns/${c.campaign_id}/launch`, { token: tok.owner })).status, 200);
   await set('instantly', 'live', { secret: 'inst-key', config: { baseUrl: `${mockBase}/instantly` } });
-  await set('apollo', 'live', { secret: 'apollo-key', config: { baseUrl: `${mockBase}/apollo` } });
-  const before = { mv: find('/mv/', 'GET').length, apollo: find('/apollo/mixed_people').length, inst: find('/instantly/campaigns').length, li: find('/linkedin-hook').length };
+  await set('research', 'live', { secret: 'research-key', config: { baseUrl: `${mockBase}/research` } });
+  const before = { research: find('/research/messages').length, inst: find('/instantly/campaigns').length, li: find('/linkedin-hook').length };
   const state = () => ctx.db.one('SELECT stage, status, paused_reason FROM campaigns WHERE campaign_id = $1', [c.campaign_id]);
   const toReview = () => ctx.jobs.drain({ timeoutMs: 30000, until: async () => { const x = await state(); return x.stage === 'review' || x.status === 'paused'; } });
   await toReview();
@@ -289,5 +332,5 @@ test('L10 sandbox and live data never mix: live sending is refused while a lead 
   assert.equal(camp.provider_mode, 'sandbox');
   assert.match(camp.external_campaign_id, /^sbx-/);
   assert.ok(Number(await ctx.db.value('SELECT count(*) FROM sends WHERE campaign_id = $1', [c.campaign_id])) > 0, 'the simulation sent emails');
-  assert.deepEqual({ mv: find('/mv/', 'GET').length, apollo: find('/apollo/mixed_people').length, inst: find('/instantly/campaigns').length, li: find('/linkedin-hook').length }, before);
+  assert.deepEqual({ research: find('/research/messages').length, inst: find('/instantly/campaigns').length, li: find('/linkedin-hook').length }, before);
 });

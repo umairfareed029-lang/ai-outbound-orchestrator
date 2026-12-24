@@ -37,7 +37,14 @@ function ProviderForm({ p, onClose, onSaved }) {
         </>
       )}
       {p.provider === 'smtp' && <>{field('host', 'SMTP host')}{field('port', 'Port', 'number')}{field('user', 'Username')}{field('from', 'From address')}<label className="check"><input type="checkbox" checked={Boolean(cfg.secure)} onChange={(e) => setCfg({ ...cfg, secure: e.target.checked })} /> Use TLS (port 465)</label></>}
-      {['apollo', 'ampleleads', 'millionverifier', 'instantly'].includes(p.provider) && field('baseUrl', 'API base URL', 'text', 'Leave as is unless the provider tells you otherwise.')}
+      {p.provider === 'research' && (
+        <>
+          {field('model', 'Model', 'text', 'A Claude model that supports web search, for example claude-sonnet-5-5.')}
+          <div className="row">{field('leadsPerBatch', 'Leads per batch', 'number')}{field('searchesPerBatch', 'Web searches per batch', 'number', 'USD 10 per 1,000 searches plus model tokens.')}</div>
+          {field('baseUrl', 'API base URL', 'text', 'Leave as is unless Anthropic tells you otherwise.')}
+        </>
+      )}
+      {p.provider === 'instantly' && field('baseUrl', 'API base URL', 'text', 'Leave as is unless the provider tells you otherwise.')}
       <label className="field"><span>{p.secretLabel}</span><input type={['linkedin', 'slack'].includes(p.provider) ? 'url' : 'password'} autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder={p.has_secret ? `Saved (${p.secret_hint}). Leave empty to keep it.` : ''} />
         <span className="help">Stored encrypted (AES-256-GCM). It is never shown again.</span></label>
       <div className="btn-row">

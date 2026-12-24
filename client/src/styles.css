@@ -69,6 +69,7 @@ textarea { min-height: 90px; resize: vertical; }
 input:disabled, select:disabled, textarea:disabled { background: #f0f3f1; color: #6c766f; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
 .row > * { flex: 1; min-width: 160px; }
+.static-field { border: 1px solid #d5ddd8; background: #f4f7f5; border-radius: 6px; padding: 8px 10px; }
 .check { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; cursor: pointer; }
 .days { display: flex; gap: 6px; flex-wrap: wrap; }
 .days label { border: 1px solid #b9c6be; border-radius: 6px; padding: 5px 9px; cursor: pointer; user-select: none; }

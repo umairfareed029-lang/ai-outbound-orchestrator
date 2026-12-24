@@ -7,9 +7,8 @@ const { badRequest, ProviderError } = require('../utils/errors');
 const sandbox = require('../sandbox/providers');
 
 const CATALOG = {
-  apollo: { label: 'Apollo.io', purpose: 'Lead search and enrichment', secretLabel: 'API key', defaults: { baseUrl: 'https://api.apollo.io/api/v1' } },
-  ampleleads: { label: 'AmpleLeads', purpose: 'Asynchronous lead fulfilment from an Apollo search link', secretLabel: 'API key', defaults: { baseUrl: 'https://api.ampleleads.io/v1' } },
-  millionverifier: { label: 'MillionVerifier', purpose: 'Email verification', secretLabel: 'API key', defaults: { baseUrl: 'https://api.millionverifier.com/api/v3' } },
+  research: { label: 'Claude research', purpose: 'Finds leads on the web with Claude web search and free public sources', secretLabel: 'Anthropic API key',
+    defaults: { baseUrl: 'https://api.anthropic.com/v1', model: 'claude-sonnet-5-5', leadsPerBatch: 10, searchesPerBatch: 8, fetchesPerBatch: 12 } },
   instantly: { label: 'Instantly.ai', purpose: 'Campaign creation, sending and reply webhooks', secretLabel: 'API key (v2)', defaults: { baseUrl: 'https://api.instantly.ai/api/v2' } },
   linkedin: { label: 'LinkedIn automation', purpose: 'Connection requests through your automation tool (HeyReach, Make, n8n)', secretLabel: 'Webhook URL', defaults: {} },
   llm: { label: 'Language model', purpose: 'ICP inference, copywriting and reply classification', secretLabel: 'API key', defaults: { kind: 'openai', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' } },
@@ -100,8 +99,14 @@ async function connectorFor(name, mode) {
   return connector(name);
 }
 
+// Free email checker for a campaign: real DNS lookups for a live campaign, simulated ones for a sandbox campaign.
+// It has no key, so it is not a provider on the Providers page.
+function emailChecker(mode) {
+  return mode === 'live' ? require('../connectors/emailcheck').create() : sandbox.emailcheck;
+}
+
 async function isLive(name) {
   return (await get(name)).mode === 'live';
 }
 
-module.exports = { CATALOG, get, list, save, markTested, connector, connectorFor, isLive };
+module.exports = { CATALOG, get, list, save, markTested, connector, connectorFor, emailChecker, isLive };

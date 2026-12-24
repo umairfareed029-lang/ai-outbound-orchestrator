@@ -30,7 +30,8 @@ function parseCampaignInput(body, partial = false) {
   if (!partial || body.website_input !== undefined) out.website_input = v.url(body.website_input, 'Company website URL');
   if (!partial || body.region !== undefined) out.region = v.oneOf(body.region, 'Target region', REGION_NAMES);
   if (!partial || body.max_leads !== undefined) out.max_leads = v.int(body.max_leads, 'Max leads', { min: 1, max: 10000 });
-  if (!partial || body.lead_source !== undefined) out.lead_source = v.oneOf(body.lead_source, 'Lead source', ['apollo', 'ampleleads', 'both']);
+  // leads always come from Claude research; the field is kept so older clients that send it still work
+  if (!partial || body.lead_source !== undefined) out.lead_source = v.oneOf(body.lead_source ?? 'research', 'Lead source', ['research']);
   if (!partial || body.cadence !== undefined) out.cadence_config = { gaps: v.cadence(body.cadence) };
   if (!partial || body.days_to_send !== undefined) out.days_to_send = v.int(body.days_to_send ?? 10, 'Days to send', { min: 1, max: 90 });
   if (!partial || body.schedule !== undefined) out.schedule = v.schedule(body.schedule || { timezone: (REGIONS[body.region] || {}).tz });
@@ -39,6 +40,7 @@ function parseCampaignInput(body, partial = false) {
     out.name = v.str(body.name || fallback, 'Campaign name', { required: true, max: 120 });
   }
   if (body.include_risky !== undefined) out.include_risky = Boolean(body.include_risky);
+  if (body.auto_start !== undefined) out.auto_start = Boolean(body.auto_start);
   return out;
 }
 
@@ -82,10 +84,10 @@ exports.create = async (req, res) => {
   const input = parseCampaignInput(req.body);
   const icp = req.body.icp_definition ? parseIcp(req.body.icp_definition, input.region) : null;
   const c = await db().one(
-    `INSERT INTO campaigns(owner_id, name, website_input, region, max_leads, lead_source, cadence_config, days_to_send, schedule, icp_definition, icp_source, include_risky)
-     VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9::jsonb,$10::jsonb,$11,$12) RETURNING *`,
+    `INSERT INTO campaigns(owner_id, name, website_input, region, max_leads, lead_source, cadence_config, days_to_send, schedule, icp_definition, icp_source, include_risky, auto_start)
+     VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9::jsonb,$10::jsonb,$11,$12,$13) RETURNING *`,
     [req.user.user_id, input.name, input.website_input, input.region, input.max_leads, input.lead_source, JSON.stringify(input.cadence_config), input.days_to_send,
-      JSON.stringify(input.schedule), icp ? JSON.stringify(icp) : null, icp ? 'manual' : null, Boolean(input.include_risky)],
+      JSON.stringify(input.schedule), icp ? JSON.stringify(icp) : null, icp ? 'manual' : null, Boolean(input.include_risky), input.auto_start !== false],
   );
   await audit.log({ campaignId: c.campaign_id, entityType: 'campaign', entityId: c.campaign_id, action: 'created', prompt: JSON.stringify(req.body), response: 'Draft campaign created', actorId: req.user.user_id });
   res.status(201).json({ campaign: c });
@@ -100,7 +102,8 @@ exports.get = async (req, res) => {
 exports.update = async (req, res) => {
   const c = await load(req);
   const draft = c.status === 'draft';
-  const allowedLater = ['name', 'schedule', 'days_to_send'];
+  // automatic start can still be switched off while leads are found and emails are written
+  const allowedLater = ['name', 'schedule', 'days_to_send', ...(['sourcing', 'verifying', 'writing'].includes(c.stage) ? ['auto_start'] : [])];
   if (!draft) {
     const bad = Object.keys(req.body).filter((k) => !allowedLater.includes(k));
     if (bad.length) throw conflict(`After launch only the name${['setup', 'analyzed', 'sourcing', 'verifying', 'writing', 'review'].includes(c.stage) ? ', schedule and days to send' : ''} can change.`);

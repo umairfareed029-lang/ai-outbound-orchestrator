@@ -49,7 +49,8 @@ export default function LeadDetail() {
               <dt>Company</dt><dd>{l.company_name}</dd><dt>Website</dt><dd className="mono">{l.company_website || '–'}</dd>
               <dt>Location</dt><dd>{[l.city, l.country].filter(Boolean).join(', ') || '–'}</dd><dt>Industry</dt><dd>{l.industry || '–'}</dd>
               <dt>Company size</dt><dd>{l.company_size_bucket || '–'}</dd><dt>LinkedIn</dt><dd className="mono">{l.person_linkedin || '–'}</dd>
-              <dt>Source</dt><dd>{l.source}</dd><dt>Added</dt><dd>{fmtDate(l.added_at)}</dd><dt>Notes</dt><dd>{l.notes || '–'}</dd>
+              <dt>Email found</dt><dd>{{ published: 'Published on a page', pattern: 'Company pattern seen on the web', guessed: 'Guessed pattern' }[l.email_confidence] || 'Imported'}</dd>
+              <dt>Source</dt><dd>{l.source === 'research' ? 'Claude research' : 'CSV import'}</dd><dt>Found on</dt><dd className="mono">{l.search_link || '–'}</dd><dt>Added</dt><dd>{fmtDate(l.added_at)}</dd><dt>Notes</dt><dd>{l.notes || '–'}</dd>
             </dl>
           </div>
           <div className="card">

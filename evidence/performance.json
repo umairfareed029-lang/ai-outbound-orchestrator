@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-17T12:11:32.221Z",
-  "source_sha256": "b17d83defd85fb91a9ff87646f7409aa3f3f1431087bf885d11a5752836ed2ab",
+  "generated_at": "2026-12-18T10:02:48.238Z",
+  "source_sha256": "bbe2c0d607331e064f29561c2fb7bf9fef1a58146d4092d955a55db55edb9246",
   "environment": {
-    "platform": "Linux 6.18.44-fc-v2771",
+    "platform": "Linux 6.18.44-fc-v2836",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
     "cores": 2,
     "memoryGb": 8.4,
@@ -10,106 +10,106 @@
     "database": "embedded PostgreSQL (PGlite 0.6.3)",
     "mode": "sandbox providers, built-in AI engines"
   },
-  "databaseStartupMs": 2900,
+  "databaseStartupMs": 2656,
   "pipeline": [
     {
       "leads": 100,
-      "analyzeMs": 63,
-      "launchToReviewMs": 550,
+      "analyzeMs": 50,
+      "launchToReviewMs": 564,
       "perStageMs": {
-        "fetch": 108,
-        "verify": 89,
-        "copy": 332
+        "fetch": 138,
+        "verify": 85,
+        "copy": 322
       },
-      "perLeadCopyMs": 4,
-      "startSendingMs": 82,
-      "oneSimulatedDayMs": 389,
-      "validLeads": 83,
-      "sequences": 83,
-      "emailsOnDay1": 83
+      "perLeadCopyMs": 4.1,
+      "startSendingMs": 76,
+      "oneSimulatedDayMs": 366,
+      "validLeads": 78,
+      "sequences": 78,
+      "emailsOnDay1": 78
     },
     {
       "leads": 500,
-      "analyzeMs": 52,
-      "launchToReviewMs": 1777,
+      "analyzeMs": 21,
+      "launchToReviewMs": 2051,
       "perStageMs": {
-        "fetch": 362,
-        "verify": 279,
-        "copy": 1122
+        "fetch": 541,
+        "verify": 297,
+        "copy": 1199
       },
       "perLeadCopyMs": 2.9,
-      "startSendingMs": 216,
-      "oneSimulatedDayMs": 783,
-      "validLeads": 383,
-      "sequences": 383,
+      "startSendingMs": 202,
+      "oneSimulatedDayMs": 710,
+      "validLeads": 407,
+      "sequences": 407,
       "emailsOnDay1": 150
     },
     {
       "leads": 1000,
-      "analyzeMs": 29,
-      "launchToReviewMs": 3656,
+      "analyzeMs": 23,
+      "launchToReviewMs": 4001,
       "perStageMs": {
-        "fetch": 831,
-        "verify": 586,
-        "copy": 2221
+        "fetch": 1046,
+        "verify": 534,
+        "copy": 2410
       },
-      "perLeadCopyMs": 2.8,
-      "startSendingMs": 445,
-      "oneSimulatedDayMs": 1370,
-      "validLeads": 788,
-      "sequences": 788,
+      "perLeadCopyMs": 2.9,
+      "startSendingMs": 365,
+      "oneSimulatedDayMs": 1691,
+      "validLeads": 820,
+      "sequences": 820,
       "emailsOnDay1": 200
     }
   ],
   "latency": {
     "GET /campaigns": {
       "n": 30,
-      "p50": 2.6,
-      "p95": 6.8,
-      "max": 8.7
+      "p50": 2.8,
+      "p95": 4.9,
+      "max": 5.1
     },
     "GET /campaigns/:id/dashboard": {
       "n": 30,
-      "p50": 11.9,
-      "p95": 14.6,
-      "max": 16.6
+      "p50": 14.7,
+      "p95": 21.7,
+      "max": 22.1
     },
     "GET /campaigns/:id/leads (50 per page)": {
       "n": 30,
-      "p50": 9.2,
-      "p95": 11.5,
-      "max": 11.6
+      "p50": 10.3,
+      "p95": 13.8,
+      "max": 16.6
     },
     "GET /campaigns/:id/sequences (20 per page)": {
       "n": 30,
-      "p50": 13.3,
-      "p95": 17.2,
-      "max": 17.6
+      "p50": 13.5,
+      "p95": 17.1,
+      "max": 19.9
     },
     "GET /leads?q= (search)": {
       "n": 30,
-      "p50": 18.1,
-      "p95": 30.7,
-      "max": 41.3
+      "p50": 15.1,
+      "p95": 21.8,
+      "max": 23.4
     },
     "GET /campaigns/:id/audit": {
       "n": 30,
-      "p50": 7,
-      "p95": 11.3,
-      "max": 12
+      "p50": 8.2,
+      "p95": 11.5,
+      "max": 14.5
     },
     "POST /webhooks/instantly (reply_received)": {
       "n": 100,
-      "p50": 5.7,
-      "p95": 13.9,
-      "max": 21.8,
-      "throughputPerSecond": 141.9
+      "p50": 5.9,
+      "p95": 11.5,
+      "max": 15.6,
+      "throughputPerSecond": 140.2
     },
     "POST /auth/login (bcrypt cost 12)": {
       "n": 10,
-      "p50": 367.9,
-      "p95": 397.7,
-      "max": 397.7
+      "p50": 326.1,
+      "p95": 347.7,
+      "max": 347.7
     }
   },
   "note": "Single run on the development machine (Linux container, 2 cores). Times include the sandbox providers but no real network calls; live providers add their own latency."

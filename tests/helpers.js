@@ -74,7 +74,8 @@ async function bootstrap(call) {
 }
 
 const campaignBody = (base, site = 'brightdesk', extra = {}) => ({
-  website_input: `${base}/demo-sites/${site}/`, region: 'United Kingdom', max_leads: 40, lead_source: 'apollo', cadence: '3, 4', days_to_send: 10,
+  // most tests check the human-review path, so automatic start is off unless a test turns it on
+  website_input: `${base}/demo-sites/${site}/`, region: 'United Kingdom', max_leads: 40, auto_start: false, cadence: '3, 4', days_to_send: 10,
   schedule: { timezone: 'Europe/London', days: [0, 1, 2, 3, 4, 5, 6], from: '09:00', to: '17:00' }, ...extra,
 });
 

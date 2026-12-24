@@ -1,5 +1,6 @@
 'use strict';
 // Error cases A-I from the engine design document, produced with the sandbox failure switches.
+// Cases B and C concern Claude research, the lead source.
 const { setupEnv, startApp, client, bootstrap, campaignBody, addInboxes, campaignInReview, startSending } = require('../helpers');
 setupEnv('e2e-failures');
 const test = require('node:test');
@@ -24,43 +25,50 @@ test('F-A website cannot be read: analysis fails with ICP templates and a notifi
   assert.ok(n.some((x) => x.kind === 'analysis_failed'));
 });
 
-test('F-B1 Apollo rate limit (429 twice): the fetch job backs off, retries and succeeds', async () => {
-  await fail({ apollo_rate_limit: 2 });
+test('F-B1 Claude research rate limit (429 twice): the fetch job backs off, retries and succeeds', async () => {
+  await fail({ research_rate_limit: 2 });
   const id = await campaignInReview(ctx, call, tok.owner, { body: { max_leads: 10 } });
   const j = await job(id, 'fetch');
   assert.equal(j.status, 'done');
-  assert.equal(j.retry_count, 2);
+  assert.equal(j.result.failedAttempts, 2);
+  // a successful batch resets the job's retry count, so only failures in a row count (DEF-20)
+  assert.equal(j.retry_count, 0);
   assert.equal((await camp(id)).lead_count, 10);
 });
 
-test('F-B2 Apollo down: after three failures the remaining leads switch to AmpleLeads', async () => {
-  await fail({ apollo_down: true });
-  const id = await campaignInReview(ctx, call, tok.owner, { body: { max_leads: 10 } });
+test('F-B2 Claude research down: after three failed batches with no leads the campaign pauses with the reason', async () => {
+  await fail({ research_down: true });
+  const id = await campaignInReview(ctx, call, tok.owner, { body: { max_leads: 10 }, allowPaused: true });
   const j = await job(id, 'fetch');
-  assert.equal(j.status, 'done');
-  assert.equal(j.result.switchedToAmpleleads, true);
-  assert.equal(Number(await ctx.db.value(`SELECT count(*) FROM leads WHERE campaign_id = $1 AND source = 'ampleleads'`, [id])), 10);
-  assert.ok((await call('GET', '/notifications', { token: tok.owner })).body.notifications.some((n) => n.kind === 'provider_fallback'));
+  assert.equal(j.status, 'failed');
+  assert.equal(j.retry_count, 2);
+  assert.match(j.last_error, /no leads found after 3 attempts/);
+  const c = await camp(id);
+  assert.equal(c.status, 'paused');
+  assert.match(c.paused_reason, /^Lead research failed: research: HTTP 529/);
+  assert.equal(Number(await ctx.db.value('SELECT count(*) FROM leads WHERE campaign_id = $1', [id])), 0);
+  assert.ok((await call('GET', '/notifications', { token: tok.owner })).body.notifications.some((n) => n.kind === 'campaign_paused'));
 });
 
-test('F-C AmpleLeads never finishes: after the 48 hour limit the campaign continues with a partial list from Apollo', async () => {
-  await fail({ ampleleads_never_ready: true });
-  const id = await campaignInReview(ctx, call, tok.owner, { body: { max_leads: 10, lead_source: 'ampleleads' } });
+test('F-C Claude research runs dry: after three batches find nobody new the campaign continues with the partial list', async () => {
+  await fail({ research_exhausted: true });
+  const id = await campaignInReview(ctx, call, tok.owner, { body: { max_leads: 30 } });
   const j = await job(id, 'fetch');
   assert.equal(j.status, 'done');
-  assert.ok(j.result.ampleleadsTimeout.elapsedHours >= 48);
-  assert.equal(j.result.ampleleadsTimeout.partialFromApollo.inserted, 10);
-  assert.ok((await call('GET', '/notifications', { token: tok.owner })).body.notifications.some((n) => n.kind === 'ampleleads_timeout'));
+  assert.deepEqual([j.result.found, j.result.target, j.result.stopped, j.result.batches], [10, 30, 'exhausted', 4]);
+  assert.equal((await camp(id)).lead_count, 10);
+  assert.ok((await call('GET', '/notifications', { token: tok.owner })).body.notifications.some((n) => n.kind === 'research_exhausted'));
 });
 
-test('F-D too many risky addresses: risky ones are re-verified once, then the campaign pauses for review', async () => {
+test('F-D too many risky addresses: risky ones are checked again once, then the campaign pauses for review', async () => {
   await fail({ verify_high_risky: true });
   const id = await campaignInReview(ctx, call, tok.owner, { body: { max_leads: 40 }, allowPaused: true });
   const j = await job(id, 'verify');
   assert.equal(j.result.reverified, true);
   const c = await camp(id);
   assert.equal(c.status, 'paused');
-  assert.match(c.paused_reason, /risky or unknown/);
+  assert.match(c.paused_reason, /of addresses are risky/);
+  assert.ok(Number(await ctx.db.value(`SELECT count(*) FROM leads WHERE campaign_id = $1 AND verification_result = 'dns_unknown'`, [id])) > 12);
   // after the operator resumes, copy is written for valid addresses only
   await fail({});
   await call('POST', `/campaigns/${id}/resume`, { token: tok.owner });
@@ -102,7 +110,12 @@ test('F-F bounce spike: the campaign pauses automatically and the worst inbox is
 test('F-F2 a spam complaint pauses the campaign and quarantines the inbox that sent to the complainer (DEF-13)', async () => {
   const id = await campaignInReview(ctx, call, tok.owner, { body: { max_leads: 60 } });
   await startSending(ctx, call, tok.owner, id);
+  // the setup day must not trip a limit by chance (random sandbox bounces), so the limits are relaxed for that day
+  // only; the test then sets a fixed state and restores the limits before the check (DEF-18)
+  await call('PATCH', '/settings', { token: tok.admin, body: { bounce_pause_rate: 0.2, complaint_pause_rate: 0.05 } });
   await call('POST', '/sandbox/advance-day', { token: tok.owner, body: { days: 1 } });
+  await call('PATCH', '/settings', { token: tok.admin, body: { bounce_pause_rate: 0.05, complaint_pause_rate: 0.001 } });
+  assert.equal((await camp(id)).status, 'running');
   const used = await ctx.db.query(`SELECT inbox_id, count(*)::int AS n FROM sends WHERE campaign_id = $1 GROUP BY inbox_id ORDER BY n DESC`, [id]);
   assert.ok(used.length >= 2, 'needs at least two sending inboxes');
   const [a, b] = used;
@@ -160,7 +173,7 @@ test('F-R crash recovery: a job left "running" by a crash is run again without d
   const pipeline = require('../../server/services/pipeline');
   const world = require('../../server/sandbox/world');
   const fresh = await camp(c.campaign_id);
-  await pipeline.insertLeads(fresh, world.generateLeads({ icp: fresh.icp_definition, region: fresh.region, count: 8, seed: c.campaign_id, source: 'apollo' }));
+  await pipeline.insertLeads(fresh, world.generateLeads({ icp: fresh.icp_definition, region: fresh.region, count: 8, seed: c.campaign_id, source: 'research' }));
   await ctx.db.query(`INSERT INTO jobs(campaign_id, stage, idempotency_key, status, started_at) VALUES ($1,'fetch',$2,'running', now())`, [c.campaign_id, `${c.campaign_id}:fetch`]);
   await ctx.jobs.recover();
   await ctx.jobs.drain({ until: async () => (await camp(c.campaign_id)).stage === 'review' });

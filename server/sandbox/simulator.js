@@ -62,7 +62,7 @@ async function sendDay(c, now, s, failures) {
     const r = rng(`${lead.lead_id}:${step}`);
     let pBounce = lead.verification_status === 'valid' ? 0.012 : 0.08;
     if (inbox.reputation < 0.7) pBounce += 0.02;
-    if (failures.bounce_spike) pBounce = 0.15;
+    if (failures.bounce_spike) pBounce = 0.3; // strong enough to cross the 5% limit on any list size (DEF-19)
     if (r.chance(pBounce)) {
       bounced++;
       await webhooks.processInstantlyEvent({ event_type: 'email_bounced', timestamp: new Date(at.getTime() + 60000).toISOString(), campaign_id: c.external_campaign_id, lead_email: lead.email, email_account: inbox.email_address, email_id: emailId, step, bounce_type: 'hard', bounce_reason: 'invalid_recipient' });

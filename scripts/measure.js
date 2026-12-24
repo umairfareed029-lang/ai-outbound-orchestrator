@@ -38,7 +38,7 @@ async function main() {
   const pipeline = [];
   let bigId = null;
   for (const n of [100, 500, 1000]) {
-    const body = { website_input: `${base}/demo-sites/brightdesk/`, region: 'United Kingdom', max_leads: n, lead_source: 'apollo', cadence: '3, 4, 7', days_to_send: 10, schedule: { timezone: 'Europe/London', days: [0, 1, 2, 3, 4, 5, 6], from: '09:00', to: '17:00' } };
+    const body = { website_input: `${base}/demo-sites/brightdesk/`, region: 'United Kingdom', max_leads: n, auto_start: false, cadence: '3, 4, 7', days_to_send: 10, schedule: { timezone: 'Europe/London', days: [0, 1, 2, 3, 4, 5, 6], from: '09:00', to: '17:00' } };
     const id = (await call('POST', '/campaigns', { token: admin, body })).body.campaign.campaign_id;
     const a = await call('POST', `/campaigns/${id}/analyze`, { token: admin });
     // relax the risky rule for timing runs so a random sandbox mix never pauses a measurement

@@ -2,543 +2,561 @@ TAP version 13
 # Subtest: M01 a provider cannot go live without a credential; saved keys are encrypted at rest and never returned
 ok 1 - M01 a provider cannot go live without a credential; saved keys are encrypted at rest and never returned
   ---
-  duration_ms: 4672.983207
+  duration_ms: 4913.760794
   type: 'test'
   ...
 # Subtest: M02 a live provider that cannot be reached is marked as an error with the reason
 ok 2 - M02 a live provider that cannot be reached is marked as an error with the reason
   ---
-  duration_ms: 39.100175
+  duration_ms: 30.522355
   type: 'test'
   ...
 # Subtest: M03 settings are validated and only administrators can change them
 ok 3 - M03 settings are validated and only administrators can change them
   ---
-  duration_ms: 23.3469
+  duration_ms: 31.649378
   type: 'test'
   ...
 # Subtest: M04 inbox pool: add, reject duplicates and bad addresses, pause and resume (quarantined inboxes warm up again)
 ok 4 - M04 inbox pool: add, reject duplicates and bad addresses, pause and resume (quarantined inboxes warm up again)
   ---
-  duration_ms: 52.585612
+  duration_ms: 48.650362
   type: 'test'
   ...
 # Subtest: M05 GDPR erasure deletes every record of the person and keeps only a hash on the suppression list
 ok 5 - M05 GDPR erasure deletes every record of the person and keeps only a hash on the suppression list
   ---
-  duration_ms: 207.670194
+  duration_ms: 287.609116
   type: 'test'
   ...
 # Subtest: M06 retention purges lead CSV snapshots older than the retention period
 ok 6 - M06 retention purges lead CSV snapshots older than the retention period
   ---
-  duration_ms: 6.642684
+  duration_ms: 8.901264
   type: 'test'
   ...
 # Subtest: M07 unknown API routes return JSON 404 and invalid JSON returns 400
 ok 7 - M07 unknown API routes return JSON 404 and invalid JSON returns 400
   ---
-  duration_ms: 4.607801
+  duration_ms: 6.028124
   type: 'test'
   ...
 # Subtest: M08 security headers are set on every response
 ok 8 - M08 security headers are set on every response
   ---
-  duration_ms: 1.937036
+  duration_ms: 1.852729
   type: 'test'
   ...
 # Subtest: A01 first-run setup creates the administrator once; a second setup is refused
 ok 9 - A01 first-run setup creates the administrator once; a second setup is refused
   ---
-  duration_ms: 4398.714188
+  duration_ms: 4891.492224
   type: 'test'
   ...
 # Subtest: A02 login succeeds with the right password and fails with the same message for a wrong password or unknown email
 ok 10 - A02 login succeeds with the right password and fails with the same message for a wrong password or unknown email
   ---
-  duration_ms: 109.870163
+  duration_ms: 131.777713
   type: 'test'
   ...
 # Subtest: A03 protected endpoints need a valid token
 ok 11 - A03 protected endpoints need a valid token
   ---
-  duration_ms: 17.995389
+  duration_ms: 25.201978
   type: 'test'
   ...
 # Subtest: A04 administrator creates an owner; owners cannot open administration endpoints
 ok 12 - A04 administrator creates an owner; owners cannot open administration endpoints
   ---
-  duration_ms: 65.459875
+  duration_ms: 50.440276
   type: 'test'
   ...
 # Subtest: A05 the last active administrator cannot be demoted or deactivated
 ok 13 - A05 the last active administrator cannot be demoted or deactivated
   ---
-  duration_ms: 7.134858
+  duration_ms: 23.168865
   type: 'test'
   ...
 # Subtest: A06 a deactivated user is signed out and cannot sign in
 ok 14 - A06 a deactivated user is signed out and cannot sign in
   ---
-  duration_ms: 47.357072
+  duration_ms: 40.871696
   type: 'test'
   ...
 # Subtest: A07 forgot / reset password: reset email is written to the outbox, the link works once and expires the old password
 ok 15 - A07 forgot / reset password: reset email is written to the outbox, the link works once and expires the old password
   ---
-  duration_ms: 45.169777
+  duration_ms: 35.700732
   type: 'test'
   ...
 # Subtest: A08 changing the password issues a new token; tokens issued before the change stop working
 ok 16 - A08 changing the password issues a new token; tokens issued before the change stop working
   ---
-  duration_ms: 1141.212507
+  duration_ms: 1223.47794
   type: 'test'
   ...
 # Subtest: A09 passwords are stored as bcrypt hashes
 ok 17 - A09 passwords are stored as bcrypt hashes
   ---
-  duration_ms: 1.082612
+  duration_ms: 1.30756
   type: 'test'
   ...
 # Subtest: C01 campaign setup validation follows the SDD input constraints
 ok 18 - C01 campaign setup validation follows the SDD input constraints
   ---
-  duration_ms: 4285.849731
+  duration_ms: 4639.818775
   type: 'test'
   ...
 # Subtest: C02 analyse website: scrape + ICP inference fill the ICP, record two jobs and audit entries, and track user edits
 ok 19 - C02 analyse website: scrape + ICP inference fill the ICP, record two jobs and audit entries, and track user edits
   ---
-  duration_ms: 132.359699
+  duration_ms: 172.524756
   type: 'test'
   ...
 # Subtest: C03 a JavaScript-only website gives low confidence and suggested ICP templates (error case A)
 ok 20 - C03 a JavaScript-only website gives low confidence and suggested ICP templates (error case A)
   ---
-  duration_ms: 69.482198
+  duration_ms: 100.364502
   type: 'test'
   ...
 # Subtest: C04 the ICP can be edited before launch; a campaign without buyer roles cannot launch
 ok 21 - C04 the ICP can be edited before launch; a campaign without buyer roles cannot launch
   ---
-  duration_ms: 16.598851
+  duration_ms: 19.524941
   type: 'test'
   ...
 # Subtest: C05 owners cannot see or change another owner's campaign; administrators can see it
 ok 22 - C05 owners cannot see or change another owner's campaign; administrators can see it
   ---
-  duration_ms: 15.347664
+  duration_ms: 16.610664
   type: 'test'
   ...
-# Subtest: C06 launch runs fetch -> verify -> copy and stops for human review; only valid addresses get copy
-ok 23 - C06 launch runs fetch -> verify -> copy and stops for human review; only valid addresses get copy
+# Subtest: C06 launch runs fetch -> verify -> copy and, with automatic start off, stops for human review; only valid addresses get copy
+ok 23 - C06 launch runs fetch -> verify -> copy and, with automatic start off, stops for human review; only valid addresses get copy
   ---
-  duration_ms: 346.542567
+  duration_ms: 352.14451
   type: 'test'
   ...
 # Subtest: C07 leads list filters, pagination and the CSV export
 ok 24 - C07 leads list filters, pagination and the CSV export
   ---
-  duration_ms: 39.379959
+  duration_ms: 54.023452
   type: 'test'
   ...
 # Subtest: C08 editing copy re-runs the guardrail and warns about unsupported claims
 ok 25 - C08 editing copy re-runs the guardrail and warns about unsupported claims
   ---
-  duration_ms: 44.463032
+  duration_ms: 35.550261
   type: 'test'
   ...
 # Subtest: C09 sending cannot start without approvals or without free inboxes
 ok 26 - C09 sending cannot start without approvals or without free inboxes
   ---
-  duration_ms: 197.024568
+  duration_ms: 194.857517
   type: 'test'
   ...
 # Subtest: C10 start sending allocates inboxes, uploads approved leads and moves to the sending stage
 ok 27 - C10 start sending allocates inboxes, uploads approved leads and moves to the sending stage
   ---
-  duration_ms: 154.675464
+  duration_ms: 99.731441
   type: 'test'
   ...
 # Subtest: C11 pause and resume; a sending campaign cannot be deleted until paused
 ok 28 - C11 pause and resume; a sending campaign cannot be deleted until paused
   ---
-  duration_ms: 337.148106
+  duration_ms: 345.404901
   type: 'test'
   ...
 # Subtest: C12 CSV import before launch adds valid rows, skips suppressed addresses, and is refused after launch
 ok 29 - C12 CSV import before launch adds valid rows, skips suppressed addresses, and is refused after launch
   ---
-  duration_ms: 47.755574
+  duration_ms: 56.621991
+  type: 'test'
+  ...
+# Subtest: C13 automatic start: after the copy is written, grounded sequences are approved and sending starts without a click
+ok 30 - C13 automatic start: after the copy is written, grounded sequences are approved and sending starts without a click
+  ---
+  duration_ms: 222.570026
+  type: 'test'
+  ...
+# Subtest: C14 automatic start waits in review when no inbox is free; the switch can change only until the copy is written
+ok 31 - C14 automatic start waits in review when no inbox is free; the switch can change only until the copy is written
+  ---
+  duration_ms: 249.143857
   type: 'test'
   ...
 # Subtest: R01 the webhook endpoint rejects requests without the shared token and malformed events
-ok 30 - R01 the webhook endpoint rejects requests without the shared token and malformed events
+ok 32 - R01 the webhook endpoint rejects requests without the shared token and malformed events
   ---
-  duration_ms: 4916.115682
+  duration_ms: 4998.260389
   type: 'test'
   ...
 # Subtest: R02 an email_sent event records the send, advances the lead and queues the LinkedIn touch 3 hours later
-ok 31 - R02 an email_sent event records the send, advances the lead and queues the LinkedIn touch 3 hours later
+ok 33 - R02 an email_sent event records the send, advances the lead and queues the LinkedIn touch 3 hours later
   ---
-  duration_ms: 19.85425
+  duration_ms: 12.958188
   type: 'test'
   ...
 # Subtest: R03 duplicate webhook deliveries are stored once and change nothing the second time
-ok 32 - R03 duplicate webhook deliveries are stored once and change nothing the second time
+ok 34 - R03 duplicate webhook deliveries are stored once and change nothing the second time
   ---
-  duration_ms: 36.80049
+  duration_ms: 28.506077
   type: 'test'
   ...
 # Subtest: R04 events for unknown campaigns or leads are kept for audit but not applied
-ok 33 - R04 events for unknown campaigns or leads are kept for audit but not applied
+ok 35 - R04 events for unknown campaigns or leads are kept for audit but not applied
   ---
-  duration_ms: 9.075573
+  duration_ms: 16.57195
   type: 'test'
   ...
 # Subtest: R05 an interested reply is classified, waits for review with a suggested reply and alerts the owner by email
-ok 34 - R05 an interested reply is classified, waits for review with a suggested reply and alerts the owner by email
+ok 36 - R05 an interested reply is classified, waits for review with a suggested reply and alerts the owner by email
   ---
-  duration_ms: 39.055036
+  duration_ms: 35.021055
   type: 'test'
   ...
 # Subtest: R06 Approve & Send needs a label and a message, sends once, and is recorded in the audit trail
-ok 35 - R06 Approve & Send needs a label and a message, sends once, and is recorded in the audit trail
+ok 37 - R06 Approve & Send needs a label and a message, sends once, and is recorded in the audit trail
   ---
-  duration_ms: 47.325989
+  duration_ms: 30.397778
   type: 'test'
   ...
 # Subtest: R07 an unsubscribe reply suppresses the address everywhere and blocks any further message
-ok 36 - R07 an unsubscribe reply suppresses the address everywhere and blocks any further message
+ok 38 - R07 an unsubscribe reply suppresses the address everywhere and blocks any further message
   ---
-  duration_ms: 25.243116
+  duration_ms: 22.345542
   type: 'test'
   ...
 # Subtest: R08 out-of-office replies do not stop the sequence; unclear replies wait for review with label unknown
-ok 37 - R08 out-of-office replies do not stop the sequence; unclear replies wait for review with label unknown
+ok 39 - R08 out-of-office replies do not stop the sequence; unclear replies wait for review with label unknown
   ---
-  duration_ms: 26.925823
+  duration_ms: 34.826275
   type: 'test'
   ...
 # Subtest: R09 label override and Mark Not Interested close the review
-ok 38 - R09 label override and Mark Not Interested close the review
+ok 40 - R09 label override and Mark Not Interested close the review
   ---
-  duration_ms: 48.319846
+  duration_ms: 53.562336
   type: 'test'
   ...
 # Subtest: R10 a hard bounce marks the send and the lead and adds the address to the suppression list
-ok 39 - R10 a hard bounce marks the send and the lead and adds the address to the suppression list
+ok 41 - R10 a hard bounce marks the send and the lead and adds the address to the suppression list
   ---
-  duration_ms: 14.854994
+  duration_ms: 18.540053
   type: 'test'
   ...
 # Subtest: F-A website cannot be read: analysis fails with ICP templates and a notification
-ok 40 - F-A website cannot be read: analysis fails with ICP templates and a notification
+ok 42 - F-A website cannot be read: analysis fails with ICP templates and a notification
   ---
-  duration_ms: 4917.133869
+  duration_ms: 5465.507989
   type: 'test'
   ...
-# Subtest: F-B1 Apollo rate limit (429 twice): the fetch job backs off, retries and succeeds
-ok 41 - F-B1 Apollo rate limit (429 twice): the fetch job backs off, retries and succeeds
+# Subtest: F-B1 Claude research rate limit (429 twice): the fetch job backs off, retries and succeeds
+ok 43 - F-B1 Claude research rate limit (429 twice): the fetch job backs off, retries and succeeds
   ---
-  duration_ms: 428.464019
+  duration_ms: 689.686968
   type: 'test'
   ...
-# Subtest: F-B2 Apollo down: after three failures the remaining leads switch to AmpleLeads
-ok 42 - F-B2 Apollo down: after three failures the remaining leads switch to AmpleLeads
+# Subtest: F-B2 Claude research down: after three failed batches with no leads the campaign pauses with the reason
+ok 44 - F-B2 Claude research down: after three failed batches with no leads the campaign pauses with the reason
   ---
-  duration_ms: 3511.593022
+  duration_ms: 613.939107
   type: 'test'
   ...
-# Subtest: F-C AmpleLeads never finishes: after the 48 hour limit the campaign continues with a partial list from Apollo
-ok 43 - F-C AmpleLeads never finishes: after the 48 hour limit the campaign continues with a partial list from Apollo
+# Subtest: F-C Claude research runs dry: after three batches find nobody new the campaign continues with the partial list
+ok 45 - F-C Claude research runs dry: after three batches find nobody new the campaign continues with the partial list
   ---
-  duration_ms: 4263.257465
+  duration_ms: 179.18027
   type: 'test'
   ...
-# Subtest: F-D too many risky addresses: risky ones are re-verified once, then the campaign pauses for review
-ok 44 - F-D too many risky addresses: risky ones are re-verified once, then the campaign pauses for review
+# Subtest: F-D too many risky addresses: risky ones are checked again once, then the campaign pauses for review
+ok 46 - F-D too many risky addresses: risky ones are checked again once, then the campaign pauses for review
   ---
-  duration_ms: 861.039377
+  duration_ms: 927.365985
   type: 'test'
   ...
 # Subtest: F-E Instantly upload fails once: the launch job retries and no lead is uploaded twice
-ok 45 - F-E Instantly upload fails once: the launch job retries and no lead is uploaded twice
+ok 47 - F-E Instantly upload fails once: the launch job retries and no lead is uploaded twice
   ---
-  duration_ms: 430.457356
+  duration_ms: 482.642297
   type: 'test'
   ...
 # Subtest: F-F bounce spike: the campaign pauses automatically and the worst inbox is quarantined
-ok 46 - F-F bounce spike: the campaign pauses automatically and the worst inbox is quarantined
+ok 48 - F-F bounce spike: the campaign pauses automatically and the worst inbox is quarantined
   ---
-  duration_ms: 971.264174
+  duration_ms: 1695.476137
   type: 'test'
   ...
 # Subtest: F-F2 a spam complaint pauses the campaign and quarantines the inbox that sent to the complainer (DEF-13)
-ok 47 - F-F2 a spam complaint pauses the campaign and quarantines the inbox that sent to the complainer (DEF-13)
+ok 49 - F-F2 a spam complaint pauses the campaign and quarantines the inbox that sent to the complainer (DEF-13)
   ---
-  duration_ms: 731.661835
+  duration_ms: 1050.185282
   type: 'test'
   ...
 # Subtest: F-F3 when every inbox of a sending campaign is quarantined the campaign pauses with a clear reason (DEF-16)
-ok 48 - F-F3 when every inbox of a sending campaign is quarantined the campaign pauses with a clear reason (DEF-16)
+ok 50 - F-F3 when every inbox of a sending campaign is quarantined the campaign pauses with a clear reason (DEF-16)
   ---
-  duration_ms: 162.049347
+  duration_ms: 353.879686
   type: 'test'
   ...
 # Subtest: F-G LinkedIn throttled: queued touches move back 24 hours and the owner is warned
-ok 49 - F-G LinkedIn throttled: queued touches move back 24 hours and the owner is warned
+ok 51 - F-G LinkedIn throttled: queued touches move back 24 hours and the owner is warned
   ---
-  duration_ms: 342.293467
+  duration_ms: 589.627445
   type: 'test'
   ...
 # Subtest: F-R crash recovery: a job left "running" by a crash is run again without duplicating leads
-ok 50 - F-R crash recovery: a job left "running" by a crash is run again without duplicating leads
+ok 52 - F-R crash recovery: a job left "running" by a crash is run again without duplicating leads
   ---
-  duration_ms: 104.61017
+  duration_ms: 168.085578
   type: 'test'
   ...
 # Subtest: L01 provider tests call the documented endpoints with the right authentication
-ok 51 - L01 provider tests call the documented endpoints with the right authentication
+ok 53 - L01 provider tests call the documented endpoints with the right authentication
   ---
-  duration_ms: 4555.248712
+  duration_ms: 5359.064035
   type: 'test'
   ...
 # Subtest: L02 live analysis uses the LLM, validates its JSON and records the prompt and response
-ok 52 - L02 live analysis uses the LLM, validates its JSON and records the prompt and response
+ok 54 - L02 live analysis uses the LLM, validates its JSON and records the prompt and response
   ---
-  duration_ms: 94.791537
+  duration_ms: 106.948976
   type: 'test'
   ...
-# Subtest: L03 live sourcing: Apollo search + enrichment and an AmpleLeads run; MillionVerifier per address
-ok 53 - L03 live sourcing: Apollo search + enrichment and an AmpleLeads run; MillionVerifier per address
+# Subtest: L03 live sourcing: Claude research with web search and web fetch, evidence checks, a paused turn, and free email checks with DNS
+ok 55 - L03 live sourcing: Claude research with web search and web fetch, evidence checks, a paused turn, and free email checks with DNS
   ---
-  duration_ms: 493.312402
+  duration_ms: 255.948622
   type: 'test'
   ...
 # Subtest: L04 live copywriting uses the LLM; the guardrail replaces an ungrounded first line and rejects an email with an invented funding claim
-ok 54 - L04 live copywriting uses the LLM; the guardrail replaces an ungrounded first line and rejects an email with an invented funding claim
+ok 56 - L04 live copywriting uses the LLM; the guardrail replaces an ungrounded first line and rejects an email with an invented funding claim
   ---
-  duration_ms: 2.121846
+  duration_ms: 5.857394
   type: 'test'
   ...
 # Subtest: L05 live launch: Instantly campaign, lead upload with copy variables, webhook registration and activation
-ok 55 - L05 live launch: Instantly campaign, lead upload with copy variables, webhook registration and activation
+ok 57 - L05 live launch: Instantly campaign, lead upload with copy variables, webhook registration and activation
   ---
-  duration_ms: 72.446312
+  duration_ms: 129.773579
   type: 'test'
   ...
 # Subtest: L06 Instantly webhooks drive sends and replies; the LLM classifies; Approve & Send calls the Instantly reply endpoint
-ok 56 - L06 Instantly webhooks drive sends and replies; the LLM classifies; Approve & Send calls the Instantly reply endpoint
+ok 58 - L06 Instantly webhooks drive sends and replies; the LLM classifies; Approve & Send calls the Instantly reply endpoint
   ---
-  duration_ms: 60.867469
+  duration_ms: 142.751281
   type: 'test'
   ...
 # Subtest: L07 Anthropic messages API is called with x-api-key and anthropic-version headers
-ok 57 - L07 Anthropic messages API is called with x-api-key and anthropic-version headers
+ok 59 - L07 Anthropic messages API is called with x-api-key and anthropic-version headers
   ---
-  duration_ms: 10.928554
+  duration_ms: 17.414212
   type: 'test'
   ...
 # Subtest: L08 when the LLM keeps returning invalid output the system falls back to the built-in engines
-ok 58 - L08 when the LLM keeps returning invalid output the system falls back to the built-in engines
+ok 60 - L08 when the LLM keeps returning invalid output the system falls back to the built-in engines
   ---
-  duration_ms: 18.828867
+  duration_ms: 22.205856
   type: 'test'
   ...
 # Subtest: L09 live campaigns are checked by the maintenance loop: bounces over the limit pause the campaign and call the Instantly pause endpoint (DEF-14)
-ok 59 - L09 live campaigns are checked by the maintenance loop: bounces over the limit pause the campaign and call the Instantly pause endpoint (DEF-14)
+ok 61 - L09 live campaigns are checked by the maintenance loop: bounces over the limit pause the campaign and call the Instantly pause endpoint (DEF-14)
   ---
-  duration_ms: 90.315405
+  duration_ms: 100.494844
   type: 'test'
   ...
-# Subtest: L10 sandbox and live data never mix: live sending is refused while a lead source is in sandbox mode, and a sandbox campaign stays simulated after keys are added (DEF-17)
-ok 60 - L10 sandbox and live data never mix: live sending is refused while a lead source is in sandbox mode, and a sandbox campaign stays simulated after keys are added (DEF-17)
+# Subtest: L10 sandbox and live data never mix: live sending is refused while Claude research is in sandbox mode, and a sandbox campaign stays simulated after keys are added (DEF-17)
+ok 62 - L10 sandbox and live data never mix: live sending is refused while Claude research is in sandbox mode, and a sandbox campaign stays simulated after keys are added (DEF-17)
   ---
-  duration_ms: 228.317497
+  duration_ms: 889.924416
   type: 'test'
   ...
-# Subtest: E01 full pipeline from website to review with both lead sources
-ok 61 - E01 full pipeline from website to review with both lead sources
+# Subtest: E01 full pipeline from website to review with leads from Claude research
+ok 63 - E01 full pipeline from website to review with leads from Claude research
   ---
-  duration_ms: 6736.484658
+  duration_ms: 5038.268571
   type: 'test'
   ...
 # Subtest: E02 approval, allocation (2 aged inboxes first) and launch
-ok 62 - E02 approval, allocation (2 aged inboxes first) and launch
+ok 64 - E02 approval, allocation (2 aged inboxes first) and launch
   ---
-  duration_ms: 147.280215
+  duration_ms: 188.641849
   type: 'test'
   ...
 # Subtest: E03 simulated sending runs to completion without duplicates, within limits and on cadence
-ok 63 - E03 simulated sending runs to completion without duplicates, within limits and on cadence
+ok 65 - E03 simulated sending runs to completion without duplicates, within limits and on cadence
   ---
-  duration_ms: 2081.917561
+  duration_ms: 1682.593407
   type: 'test'
   ...
 # Subtest: E04 LinkedIn touches are queued for every first email, respect the daily cap and go out 3 hours later
-ok 64 - E04 LinkedIn touches are queued for every first email, respect the daily cap and go out 3 hours later
+ok 66 - E04 LinkedIn touches are queued for every first email, respect the daily cap and go out 3 hours later
   ---
-  duration_ms: 3.637328
+  duration_ms: 3.016488
   type: 'test'
   ...
 # Subtest: E05 dashboard metrics agree with the raw tables
-ok 65 - E05 dashboard metrics agree with the raw tables
+ok 67 - E05 dashboard metrics agree with the raw tables
   ---
-  duration_ms: 23.513739
+  duration_ms: 12.495304
   type: 'test'
   ...
 # Subtest: U11 guardrail accepts a first line that quotes the source
-ok 66 - U11 guardrail accepts a first line that quotes the source
+ok 68 - U11 guardrail accepts a first line that quotes the source
   ---
-  duration_ms: 2.301493
+  duration_ms: 2.403455
   type: 'test'
   ...
 # Subtest: U12 guardrail rejects invented funding, changed numbers, unsupported rankings and long lines
-ok 67 - U12 guardrail rejects invented funding, changed numbers, unsupported rankings and long lines
+ok 69 - U12 guardrail rejects invented funding, changed numbers, unsupported rankings and long lines
   ---
-  duration_ms: 1.959164
+  duration_ms: 1.809325
   type: 'test'
   ...
 # Subtest: U13 built-in ICP rules: clear site gives high confidence, an empty JavaScript shell gives low confidence
-ok 68 - U13 built-in ICP rules: clear site gives high confidence, an empty JavaScript shell gives low confidence
+ok 70 - U13 built-in ICP rules: clear site gives high confidence, an empty JavaScript shell gives low confidence
   ---
-  duration_ms: 26.716373
+  duration_ms: 23.206051
   type: 'test'
   ...
 # Subtest: U14 ICP validation rejects incomplete LLM output and normalisation adds the operator region
-ok 69 - U14 ICP validation rejects incomplete LLM output and normalisation adds the operator region
+ok 71 - U14 ICP validation rejects incomplete LLM output and normalisation adds the operator region
   ---
-  duration_ms: 1.048507
+  duration_ms: 0.978468
   type: 'test'
   ...
 # Subtest: U15 built-in copywriter meets the email recipe for 200 sandbox leads (subject 4-7 words, body 120-160 words, grounded first line, no unsupported claims)
-ok 70 - U15 built-in copywriter meets the email recipe for 200 sandbox leads (subject 4-7 words, body 120-160 words, grounded first line, no unsupported claims)
+ok 72 - U15 built-in copywriter meets the email recipe for 200 sandbox leads (subject 4-7 words, body 120-160 words, grounded first line, no unsupported claims)
   ---
-  duration_ms: 70.425844
+  duration_ms: 76.084612
   type: 'test'
   ...
 # Subtest: U16 when a lead has no facts the copywriter uses a neutral opening and marks it not grounded
-ok 71 - U16 when a lead has no facts the copywriter uses a neutral opening and marks it not grounded
+ok 73 - U16 when a lead has no facts the copywriter uses a neutral opening and marks it not grounded
   ---
-  duration_ms: 5.841586
+  duration_ms: 6.904043
   type: 'test'
   ...
 # Subtest: U17 reply rules classify the sandbox reply texts and flag unsubscribes and complaints
-ok 72 - U17 reply rules classify the sandbox reply texts and flag unsubscribes and complaints
+ok 74 - U17 reply rules classify the sandbox reply texts and flag unsubscribes and complaints
   ---
-  duration_ms: 12.852059
+  duration_ms: 8.395955
   type: 'test'
   ...
 # Subtest: U18 suggested call slots fall on the next two working days in the prospect time zone
-ok 73 - U18 suggested call slots fall on the next two working days in the prospect time zone
+ok 75 - U18 suggested call slots fall on the next two working days in the prospect time zone
   ---
-  duration_ms: 23.958976
+  duration_ms: 16.009865
   type: 'test'
   ...
 # Subtest: U19 LLM JSON parsing tolerates code fences and surrounding text
-ok 74 - U19 LLM JSON parsing tolerates code fences and surrounding text
+ok 76 - U19 LLM JSON parsing tolerates code fences and surrounding text
   ---
-  duration_ms: 0.660601
+  duration_ms: 0.462242
   type: 'test'
   ...
 # Subtest: U20 LLM copy validation enforces word limits and follow-up count
-ok 75 - U20 LLM copy validation enforces word limits and follow-up count
+ok 77 - U20 LLM copy validation enforces word limits and follow-up count
   ---
-  duration_ms: 0.456003
+  duration_ms: 0.435706
   type: 'test'
   ...
-# Subtest: U21 Apollo search parameters and the Apollo web search link are built from the ICP
-ok 76 - U21 Apollo search parameters and the Apollo web search link are built from the ICP
+# Subtest: U21 Claude research request: web search and web fetch tools, the region as search location, the ICP brief and the exclude list
+ok 78 - U21 Claude research request: web search and web fetch tools, the region as search location, the ICP brief and the exclude list
   ---
-  duration_ms: 1.399786
+  duration_ms: 1.539153
   type: 'test'
   ...
-# Subtest: U22 MillionVerifier results map to valid / risky / invalid
-ok 77 - U22 MillionVerifier results map to valid / risky / invalid
+# Subtest: U22 free email checks: format, role, free-mail and disposable addresses, mail server, and how the address was found
+ok 79 - U22 free email checks: format, role, free-mail and disposable addresses, mail server, and how the address was found
   ---
-  duration_ms: 0.149163
+  duration_ms: 1.13409
   type: 'test'
   ...
 # Subtest: U23 Instantly campaign body: schedule days, one step per follow-up, per-lead copy in custom variables
-ok 78 - U23 Instantly campaign body: schedule days, one step per follow-up, per-lead copy in custom variables
+ok 80 - U23 Instantly campaign body: schedule days, one step per follow-up, per-lead copy in custom variables
   ---
-  duration_ms: 3.101066
+  duration_ms: 0.357403
   type: 'test'
   ...
-# Subtest: U24 AmpleLeads export rows become normalised leads with provider descriptions as research
-ok 79 - U24 AmpleLeads export rows become normalised leads with provider descriptions as research
+# Subtest: U24 Claude research output is kept only with evidence: unsourced people and unsupported facts are dropped, and each address records how it was found
+ok 81 - U24 Claude research output is kept only with evidence: unsourced people and unsupported facts are dropped, and each address records how it was found
   ---
-  duration_ms: 0.329101
+  duration_ms: 1.790373
+  type: 'test'
+  ...
+# Subtest: U25 email checker DNS: MX records, A-record fallback, a null MX, an unknown domain and a DNS timeout
+ok 82 - U25 email checker DNS: MX records, A-record fallback, a null MX, an unknown domain and a DNS timeout
+  ---
+  duration_ms: 0.441849
   type: 'test'
   ...
 # Subtest: U01 longest common run finds shared consecutive words, ignoring case and punctuation
-ok 80 - U01 longest common run finds shared consecutive words, ignoring case and punctuation
+ok 83 - U01 longest common run finds shared consecutive words, ignoring case and punctuation
   ---
-  duration_ms: 1.011214
+  duration_ms: 1.142574
   type: 'test'
   ...
 # Subtest: U02 quoted original message is stripped from a reply
-ok 81 - U02 quoted original message is stripped from a reply
+ok 84 - U02 quoted original message is stripped from a reply
   ---
-  duration_ms: 0.368791
+  duration_ms: 0.437477
   type: 'test'
   ...
 # Subtest: U03 CSV round trip keeps commas, quotes and new lines; formula cells are neutralised
-ok 82 - U03 CSV round trip keeps commas, quotes and new lines; formula cells are neutralised
+ok 85 - U03 CSV round trip keeps commas, quotes and new lines; formula cells are neutralised
   ---
-  duration_ms: 0.973234
+  duration_ms: 1.041407
   type: 'test'
   ...
 # Subtest: U04 provider secrets are encrypted with AES-256-GCM and tampering is detected
-ok 83 - U04 provider secrets are encrypted with AES-256-GCM and tampering is detected
+ok 86 - U04 provider secrets are encrypted with AES-256-GCM and tampering is detected
   ---
-  duration_ms: 5.625896
+  duration_ms: 1.706882
   type: 'test'
   ...
 # Subtest: U05 cadence validation accepts 2-4 gaps of 1-30 days only
-ok 84 - U05 cadence validation accepts 2-4 gaps of 1-30 days only
+ok 87 - U05 cadence validation accepts 2-4 gaps of 1-30 days only
   ---
-  duration_ms: 0.478706
+  duration_ms: 0.52982
   type: 'test'
   ...
 # Subtest: U06 URL, email, password and schedule validation
-ok 85 - U06 URL, email, password and schedule validation
+ok 88 - U06 URL, email, password and schedule validation
   ---
-  duration_ms: 15.994859
+  duration_ms: 14.650297
   type: 'test'
   ...
 # Subtest: U07 lead normalisation: size buckets, emails, URLs and full names
-ok 86 - U07 lead normalisation: size buckets, emails, URLs and full names
+ok 89 - U07 lead normalisation: size buckets, emails, URLs and full names
   ---
-  duration_ms: 0.692286
+  duration_ms: 0.721216
   type: 'test'
   ...
 # Subtest: U08 lead CSV import reports row errors and export uses the engine document columns
-ok 87 - U08 lead CSV import reports row errors and export uses the engine document columns
+ok 90 - U08 lead CSV import reports row errors and export uses the engine document columns
   ---
-  duration_ms: 0.534805
+  duration_ms: 0.530711
   type: 'test'
   ...
 # Subtest: U09 inbox allocation formula from the engine document
-ok 88 - U09 inbox allocation formula from the engine document
+ok 91 - U09 inbox allocation formula from the engine document
   ---
-  duration_ms: 0.369076
+  duration_ms: 0.326149
   type: 'test'
   ...
 # Subtest: U10 warmup limits: 10/day in week 1, 20/day in week 2, full limit after; throttled halves; paused sends nothing
-ok 89 - U10 warmup limits: 10/day in week 1, 20/day in week 2, full limit after; throttled halves; paused sends nothing
+ok 92 - U10 warmup limits: 10/day in week 1, 20/day in week 2, full limit after; throttled halves; paused sends nothing
   ---
-  duration_ms: 0.389583
+  duration_ms: 0.447572
   type: 'test'
   ...
-1..89
-# tests 89
+1..92
+# tests 92
 # suites 0
-# pass 89
+# pass 92
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 27839.543409
+# duration_ms 26527.024064

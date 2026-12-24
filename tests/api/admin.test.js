@@ -11,25 +11,28 @@ test.before(async () => { ctx = await startApp(); call = client(ctx.base); tok =
 test.after(async () => { await ctx.close(); });
 
 test('M01 a provider cannot go live without a credential; saved keys are encrypted at rest and never returned', async () => {
-  const no = await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'apollo', mode: 'live' } });
+  const no = await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'research', mode: 'live' } });
   assert.equal(no.status, 400);
-  const r = await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'apollo', mode: 'live', secret: 'apollo-secret-key-1234', test: false } });
+  const r = await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'research', mode: 'live', secret: 'sk-ant-secret-key-1234', test: false } });
   assert.equal(r.status, 200);
   assert.equal(r.body.provider.secret_hint, '••••1234');
-  const raw = await ctx.db.one(`SELECT secret_enc FROM providers WHERE provider = 'apollo'`);
-  assert.ok(!raw.secret_enc.includes('apollo-secret-key'));
+  const raw = await ctx.db.one(`SELECT secret_enc FROM providers WHERE provider = 'research'`);
+  assert.ok(!raw.secret_enc.includes('sk-ant-secret-key'));
   const list = (await call('GET', '/providers', { token: tok.admin })).text;
-  assert.ok(!list.includes('apollo-secret-key'));
-  const back = await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'apollo', mode: 'sandbox', test: false } });
+  assert.ok(!list.includes('sk-ant-secret-key'));
+  // research settings are validated
+  const badCfg = await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'research', mode: 'sandbox', config: { leadsPerBatch: 100 }, test: false } });
+  assert.equal(badCfg.status, 400);
+  const back = await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'research', mode: 'sandbox', test: false } });
   assert.equal(back.body.provider.mode, 'sandbox');
   assert.equal(back.body.provider.has_secret, true);
 });
 
 test('M02 a live provider that cannot be reached is marked as an error with the reason', async () => {
-  const r = await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'millionverifier', mode: 'live', secret: 'x', config: { baseUrl: 'http://127.0.0.1:9' } } });
+  const r = await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'research', mode: 'live', secret: 'x', config: { baseUrl: 'http://127.0.0.1:9' } } });
   assert.equal(r.body.test.ok, false);
   assert.equal(r.body.provider.status, 'error');
-  await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'millionverifier', mode: 'sandbox', test: false } });
+  await call('POST', '/providers/connect', { token: tok.admin, body: { provider: 'research', mode: 'sandbox', test: false } });
 });
 
 test('M03 settings are validated and only administrators can change them', async () => {
